@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Cube, ShieldCheckIcon, LockIcon, LineChart } from 'lucide-react';
+import { Box, ShieldCheckIcon, LockIcon, LineChart } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import Header from '@/components/Header';
 
@@ -33,7 +33,7 @@ const Index = () => {
               className="mb-6"
             >
               <span className="inline-flex items-center px-3 py-1 text-sm font-medium rounded-full bg-primary/10 text-primary mb-4">
-                <Cube className="h-4 w-4 mr-2" />
+                <Box className="h-4 w-4 mr-2" />
                 Blockchain Powered
               </span>
             </motion.div>
@@ -157,7 +157,7 @@ const Index = () => {
       <footer className="py-10 px-6 bg-card border-t">
         <div className="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-center">
           <div className="flex items-center space-x-2 mb-4 md:mb-0">
-            <Cube className="h-5 w-5 text-primary" />
+            <Box className="h-5 w-5 text-primary" />
             <span className="font-semibold">BlockVote</span>
           </div>
           <div className="text-sm text-muted-foreground">

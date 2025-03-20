@@ -1,6 +1,6 @@
 
 import { Link } from 'react-router-dom';
-import { Cube, UserIcon, LogOutIcon } from 'lucide-react';
+import { Box, UserIcon, LogOutIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { useLocation } from 'react-router-dom';
@@ -24,7 +24,7 @@ const Header = ({ isAdmin = false }: HeaderProps) => {
       isHomePage ? "bg-transparent" : "bg-card/80 backdrop-blur-md border-b"
     )}>
       <Link to="/" className="flex items-center space-x-2 group">
-        <Cube className="h-6 w-6 text-primary group-hover:animate-float transition-all" />
+        <Box className="h-6 w-6 text-primary group-hover:animate-float transition-all" />
         <span className="font-bold text-xl tracking-tight">BlockVote</span>
       </Link>
       
