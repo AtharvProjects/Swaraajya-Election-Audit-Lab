@@ -12,6 +12,7 @@ import ManageParties from "./pages/ManageParties";
 import ManageCandidates from "./pages/ManageCandidates";
 import ManageVoters from "./pages/ManageVoters";
 import CastVote from "./pages/CastVote";
+import ElectionResults from "./pages/ElectionResults";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -31,6 +32,7 @@ const App = () => (
             <Route path="/manage-candidates" element={<ManageCandidates />} />
             <Route path="/manage-voters" element={<ManageVoters />} />
             <Route path="/cast-vote" element={<CastVote />} />
+            <Route path="/election-results" element={<ElectionResults />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </BrowserRouter>
