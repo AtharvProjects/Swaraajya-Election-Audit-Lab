@@ -1,9 +1,17 @@
+
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { VotingProvider } from "@/context/VotingContext";
 import Index from "./pages/Index";
+import AdminDashboard from "./pages/AdminDashboard";
+import VoterDashboard from "./pages/VoterDashboard";
+import ManageParties from "./pages/ManageParties";
+import ManageCandidates from "./pages/ManageCandidates";
+import ManageVoters from "./pages/ManageVoters";
+import CastVote from "./pages/CastVote";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -11,15 +19,22 @@ const queryClient = new QueryClient();
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
-      <Toaster />
-      <Sonner />
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Index />} />
-          {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-      </BrowserRouter>
+      <VotingProvider>
+        <Toaster />
+        <Sonner />
+        <BrowserRouter>
+          <Routes>
+            <Route path="/" element={<Index />} />
+            <Route path="/admin-dashboard" element={<AdminDashboard />} />
+            <Route path="/voter-dashboard" element={<VoterDashboard />} />
+            <Route path="/manage-parties" element={<ManageParties />} />
+            <Route path="/manage-candidates" element={<ManageCandidates />} />
+            <Route path="/manage-voters" element={<ManageVoters />} />
+            <Route path="/cast-vote" element={<CastVote />} />
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </BrowserRouter>
+      </VotingProvider>
     </TooltipProvider>
   </QueryClientProvider>
 );
