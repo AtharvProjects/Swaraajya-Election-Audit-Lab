@@ -49,7 +49,7 @@ const Header = ({ isAdmin = false }: HeaderProps) => {
                 <span>Admin</span>
               </Button>
             </Link>
-            <Link to="/voter-dashboard">
+            <Link to="/voter-login">
               <Button variant="default" className="flex items-center gap-2">
                 <UserIcon className="h-4 w-4" />
                 <span>Voter</span>

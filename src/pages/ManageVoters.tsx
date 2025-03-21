@@ -43,10 +43,10 @@ const ManageVoters = () => {
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [currentVoter, setCurrentVoter] = useState<any>(null);
-  const [newVoter, setNewVoter] = useState({ name: '', email: '' });
+  const [newVoter, setNewVoter] = useState({ name: '', email: '', aadhaarNumber: '' });
   
   const handleAddVoter = () => {
-    if (!newVoter.name || !newVoter.email) {
+    if (!newVoter.name || !newVoter.email || !newVoter.aadhaarNumber) {
       toast.error('Please fill in all required fields');
       return;
     }
@@ -56,20 +56,44 @@ const ManageVoters = () => {
       return;
     }
     
+    if (!isValidAadhaar(newVoter.aadhaarNumber)) {
+      toast.error('Aadhaar number must be 12 digits');
+      return;
+    }
+    
+    // Check if Aadhaar number already exists
+    if (voters.some(voter => voter.aadhaarNumber === newVoter.aadhaarNumber)) {
+      toast.error('A voter with this Aadhaar number already exists');
+      return;
+    }
+    
     addVoter(newVoter);
-    setNewVoter({ name: '', email: '' });
+    setNewVoter({ name: '', email: '', aadhaarNumber: '' });
     setIsAddDialogOpen(false);
     toast.success('Voter added successfully');
   };
   
   const handleEditVoter = () => {
-    if (!currentVoter.name || !currentVoter.email) {
+    if (!currentVoter.name || !currentVoter.email || !currentVoter.aadhaarNumber) {
       toast.error('Please fill in all required fields');
       return;
     }
     
     if (!isValidEmail(currentVoter.email)) {
       toast.error('Please enter a valid email address');
+      return;
+    }
+    
+    if (!isValidAadhaar(currentVoter.aadhaarNumber)) {
+      toast.error('Aadhaar number must be 12 digits');
+      return;
+    }
+    
+    // Check if Aadhaar number already exists (excluding current voter)
+    if (voters.some(voter => 
+      voter.aadhaarNumber === currentVoter.aadhaarNumber && voter.id !== currentVoter.id
+    )) {
+      toast.error('A voter with this Aadhaar number already exists');
       return;
     }
     
@@ -90,6 +114,10 @@ const ManageVoters = () => {
   
   const isValidEmail = (email: string) => {
     return /\S+@\S+\.\S+/.test(email);
+  };
+  
+  const isValidAadhaar = (aadhaar: string) => {
+    return /^\d{12}$/.test(aadhaar);
   };
   
   return (
@@ -144,6 +172,21 @@ const ManageVoters = () => {
                         placeholder="john.doe@example.com"
                       />
                     </div>
+                    <div className="space-y-2">
+                      <label htmlFor="aadhaar" className="text-sm font-medium">Aadhaar Number</label>
+                      <Input 
+                        id="aadhaar"
+                        value={newVoter.aadhaarNumber}
+                        onChange={(e) => setNewVoter({ ...newVoter, aadhaarNumber: e.target.value })}
+                        placeholder="12-digit Aadhaar number"
+                        maxLength={12}
+                        inputMode="numeric"
+                        pattern="[0-9]*"
+                      />
+                      <p className="text-xs text-muted-foreground">
+                        Enter the 12-digit Aadhaar number without spaces or hyphens
+                      </p>
+                    </div>
                   </div>
                   <DialogFooter>
                     <Button variant="outline" onClick={() => setIsAddDialogOpen(false)}>Cancel</Button>
@@ -160,6 +203,7 @@ const ManageVoters = () => {
                   <TableRow>
                     <TableHead>Name</TableHead>
                     <TableHead>Email</TableHead>
+                    <TableHead>Aadhaar Number</TableHead>
                     <TableHead>Status</TableHead>
                     <TableHead className="text-right">Actions</TableHead>
                   </TableRow>
@@ -172,6 +216,7 @@ const ManageVoters = () => {
                           {voter.name}
                         </TableCell>
                         <TableCell>{voter.email}</TableCell>
+                        <TableCell>{voter.aadhaarNumber}</TableCell>
                         <TableCell>
                           {voter.hasVoted ? (
                             <Badge variant="default" className="bg-emerald-500 hover:bg-emerald-600 flex w-fit items-center gap-1">
@@ -225,7 +270,7 @@ const ManageVoters = () => {
                     ))
                   ) : (
                     <TableRow>
-                      <TableCell colSpan={4} className="text-center text-muted-foreground py-6">
+                      <TableCell colSpan={5} className="text-center text-muted-foreground py-6">
                         No voters found. Click "Add Voter" to create one.
                       </TableCell>
                     </TableRow>
@@ -263,6 +308,17 @@ const ManageVoters = () => {
                   type="email"
                   value={currentVoter.email}
                   onChange={(e) => setCurrentVoter({ ...currentVoter, email: e.target.value })}
+                />
+              </div>
+              <div className="space-y-2">
+                <label htmlFor="edit-aadhaar" className="text-sm font-medium">Aadhaar Number</label>
+                <Input 
+                  id="edit-aadhaar"
+                  value={currentVoter.aadhaarNumber}
+                  onChange={(e) => setCurrentVoter({ ...currentVoter, aadhaarNumber: e.target.value })}
+                  maxLength={12}
+                  inputMode="numeric"
+                  pattern="[0-9]*"
                 />
               </div>
             </div>

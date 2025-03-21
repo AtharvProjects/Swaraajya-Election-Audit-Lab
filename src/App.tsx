@@ -8,6 +8,7 @@ import { VotingProvider } from "@/context/VotingContext";
 import Index from "./pages/Index";
 import AdminDashboard from "./pages/AdminDashboard";
 import VoterDashboard from "./pages/VoterDashboard";
+import VoterLogin from "./pages/VoterLogin";
 import ManageParties from "./pages/ManageParties";
 import ManageCandidates from "./pages/ManageCandidates";
 import ManageVoters from "./pages/ManageVoters";
@@ -27,6 +28,7 @@ const App = () => (
           <Routes>
             <Route path="/" element={<Index />} />
             <Route path="/admin-dashboard" element={<AdminDashboard />} />
+            <Route path="/voter-login" element={<VoterLogin />} />
             <Route path="/voter-dashboard" element={<VoterDashboard />} />
             <Route path="/manage-parties" element={<ManageParties />} />
             <Route path="/manage-candidates" element={<ManageCandidates />} />

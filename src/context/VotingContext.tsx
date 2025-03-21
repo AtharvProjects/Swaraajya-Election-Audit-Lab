@@ -18,6 +18,7 @@ interface Voter {
   id: string;
   name: string;
   email: string;
+  aadhaarNumber: string; // Added Aadhaar number field
   hasVoted: boolean;
 }
 
@@ -65,8 +66,8 @@ const initialCandidates: Candidate[] = [
 ];
 
 const initialVoters: Voter[] = [
-  { id: '1', name: 'Voter 1', email: 'voter1@example.com', hasVoted: false },
-  { id: '2', name: 'Voter 2', email: 'voter2@example.com', hasVoted: true },
+  { id: '1', name: 'Voter 1', email: 'voter1@example.com', aadhaarNumber: '123456789012', hasVoted: false },
+  { id: '2', name: 'Voter 2', email: 'voter2@example.com', aadhaarNumber: '987654321098', hasVoted: true },
 ];
 
 const initialVotes: Vote[] = [

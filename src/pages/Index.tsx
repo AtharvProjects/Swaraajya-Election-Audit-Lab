@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
@@ -68,7 +67,7 @@ const Index = () => {
                   Login as Admin
                 </Button>
               </Link>
-              <Link to="/voter-dashboard">
+              <Link to="/voter-login">
                 <Button size="lg" variant="outline" className="w-full sm:w-auto">
                   Login as Voter
                 </Button>
@@ -144,7 +143,7 @@ const Index = () => {
                   Login as Admin
                 </Button>
               </Link>
-              <Link to="/voter-dashboard">
+              <Link to="/voter-login">
                 <Button size="lg" variant="outline" className="bg-transparent border-white w-full sm:w-auto">
                   Login as Voter
                 </Button>
