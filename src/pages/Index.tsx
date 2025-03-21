@@ -165,30 +165,26 @@ const Index = () => {
                 {
                   role: "Lead Developer",
                   description: "Pioneering the future of democratic systems through blockchain technology and secure voting solutions.",
-                  image: "/lovable-uploads/54713232-7bb0-46e0-9717-f1ac96f21b46.png", 
-                  index: 0,
-                  bgPosition: "0% 0%"
+                  image: "/lovable-uploads/27352adc-2017-4c57-b891-40fed7168b0b.png", 
+                  index: 0
                 },
                 {
                   role: "Founder",
                   description: "With a passion for transparency and innovation, committed to revolutionizing the way we vote.",
-                  image: "/lovable-uploads/54713232-7bb0-46e0-9717-f1ac96f21b46.png",
-                  index: 1,
-                  bgPosition: "33.33% 0%"
+                  image: "/lovable-uploads/33ae68a2-f35d-452a-ae88-b3dc514120e9.png",
+                  index: 1
                 },
                 {
                   role: "Technical Lead",
                   description: "Driving technical excellence and innovation in blockchain-based voting systems.",
-                  image: "/lovable-uploads/54713232-7bb0-46e0-9717-f1ac96f21b46.png",
-                  index: 2,
-                  bgPosition: "66.66% 0%"
+                  image: "/lovable-uploads/a9a77299-2b0e-4962-8400-a7b25b35a074.png",
+                  index: 2
                 },
                 {
                   role: "Security Lead",
                   description: "Ensuring robust security protocols and protecting the integrity of every vote cast.",
-                  image: "/lovable-uploads/54713232-7bb0-46e0-9717-f1ac96f21b46.png",
-                  index: 3,
-                  bgPosition: "100% 0%"
+                  image: "/lovable-uploads/d3e35e3c-6522-4d09-8c53-c86954980ae0.png",
+                  index: 3
                 }
               ].map((founder, index) => (
                 <motion.div
@@ -204,10 +200,6 @@ const Index = () => {
                       src={founder.image} 
                       alt={founder.role}
                       className="object-cover rounded-full w-full h-full"
-                      style={{
-                        objectPosition: founder.bgPosition,
-                        objectFit: "cover"
-                      }}
                     />
                     <AvatarFallback className="rounded-full">{founder.role[0]}</AvatarFallback>
                   </Avatar>
