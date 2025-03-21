@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
@@ -204,13 +203,13 @@ const Index = () => {
                     <AvatarImage 
                       src={founder.image} 
                       alt={founder.role}
-                      className="object-cover"
+                      className="object-cover rounded-full w-full h-full"
                       style={{
                         objectPosition: founder.bgPosition,
                         objectFit: "cover"
                       }}
                     />
-                    <AvatarFallback>{founder.role[0]}</AvatarFallback>
+                    <AvatarFallback className="rounded-full">{founder.role[0]}</AvatarFallback>
                   </Avatar>
                   <h3 className="text-xl font-semibold mb-2">{founder.role}</h3>
                   <div className="w-12 h-1 bg-primary mx-auto mb-4"></div>
