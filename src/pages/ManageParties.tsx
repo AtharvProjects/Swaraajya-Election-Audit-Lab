@@ -1,6 +1,6 @@
 
 import { useState } from 'react';
-import { PlusIcon, Pencil, Trash2, FlagIcon } from 'lucide-react';
+import { PlusIcon, Pencil, Trash2, FlagIcon, RefreshCcw } from 'lucide-react';
 import Header from '@/components/Header';
 import Sidebar from '@/components/Sidebar';
 import { useVoting } from '@/context/VotingContext';
@@ -34,42 +34,71 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from 'sonner';
 
 const ManageParties = () => {
-  const { parties, addParty, updateParty, deleteParty } = useVoting();
+  const { parties, addParty, updateParty, deleteParty, loading, refreshData } = useVoting();
   
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [currentParty, setCurrentParty] = useState<any>(null);
   const [newParty, setNewParty] = useState({ name: '', symbol: '' });
+  const [isSubmitting, setIsSubmitting] = useState(false);
   
-  const handleAddParty = () => {
+  const handleAddParty = async () => {
     if (!newParty.name || !newParty.symbol) {
       toast.error('Please fill in all fields');
       return;
     }
     
-    addParty(newParty);
-    setNewParty({ name: '', symbol: '' });
-    setIsAddDialogOpen(false);
-    toast.success('Party added successfully');
+    setIsSubmitting(true);
+    try {
+      await addParty(newParty);
+      setNewParty({ name: '', symbol: '' });
+      setIsAddDialogOpen(false);
+      toast.success('Party added successfully');
+    } catch (error) {
+      console.error('Error adding party:', error);
+      toast.error('Failed to add party');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
   
-  const handleEditParty = () => {
+  const handleEditParty = async () => {
     if (!currentParty.name || !currentParty.symbol) {
       toast.error('Please fill in all fields');
       return;
     }
     
-    updateParty(currentParty);
-    setIsEditDialogOpen(false);
-    toast.success('Party updated successfully');
+    setIsSubmitting(true);
+    try {
+      await updateParty(currentParty);
+      setIsEditDialogOpen(false);
+      toast.success('Party updated successfully');
+    } catch (error) {
+      console.error('Error updating party:', error);
+      toast.error('Failed to update party');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
   
-  const handleDeleteParty = (id: string) => {
-    deleteParty(id);
-    toast.success('Party deleted successfully');
+  const handleDeleteParty = async (id: string) => {
+    try {
+      await deleteParty(id);
+      toast.success('Party deleted successfully');
+    } catch (error) {
+      console.error('Error deleting party:', error);
+      toast.error('Failed to delete party');
+    }
+  };
+  
+  const handleRefresh = async () => {
+    toast.info('Refreshing data...');
+    await refreshData();
+    toast.success('Data refreshed successfully');
   };
   
   const openEditDialog = (party: any) => {
@@ -95,46 +124,59 @@ const ManageParties = () => {
                 <p className="text-muted-foreground">Add, edit, or remove political parties</p>
               </div>
               
-              <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
-                <DialogTrigger asChild>
-                  <Button className="flex items-center gap-2">
-                    <PlusIcon className="h-4 w-4" />
-                    Add Party
-                  </Button>
-                </DialogTrigger>
-                <DialogContent>
-                  <DialogHeader>
-                    <DialogTitle>Add New Party</DialogTitle>
-                    <DialogDescription>
-                      Enter the details of the new political party.
-                    </DialogDescription>
-                  </DialogHeader>
-                  <div className="space-y-4 py-4">
-                    <div className="space-y-2">
-                      <label htmlFor="name" className="text-sm font-medium">Party Name</label>
-                      <Input 
-                        id="name" 
-                        value={newParty.name} 
-                        onChange={(e) => setNewParty({ ...newParty, name: e.target.value })} 
-                        placeholder="Democratic Party"
-                      />
+              <div className="flex gap-2">
+                <Button 
+                  variant="outline" 
+                  onClick={handleRefresh}
+                  className="flex items-center gap-2"
+                >
+                  <RefreshCcw className="h-4 w-4" />
+                  Refresh
+                </Button>
+                
+                <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
+                  <DialogTrigger asChild>
+                    <Button className="flex items-center gap-2">
+                      <PlusIcon className="h-4 w-4" />
+                      Add Party
+                    </Button>
+                  </DialogTrigger>
+                  <DialogContent>
+                    <DialogHeader>
+                      <DialogTitle>Add New Party</DialogTitle>
+                      <DialogDescription>
+                        Enter the details of the new political party.
+                      </DialogDescription>
+                    </DialogHeader>
+                    <div className="space-y-4 py-4">
+                      <div className="space-y-2">
+                        <label htmlFor="name" className="text-sm font-medium">Party Name</label>
+                        <Input 
+                          id="name" 
+                          value={newParty.name} 
+                          onChange={(e) => setNewParty({ ...newParty, name: e.target.value })} 
+                          placeholder="Democratic Party"
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <label htmlFor="symbol" className="text-sm font-medium">Party Symbol</label>
+                        <Input 
+                          id="symbol" 
+                          value={newParty.symbol} 
+                          onChange={(e) => setNewParty({ ...newParty, symbol: e.target.value })} 
+                          placeholder="🔵"
+                        />
+                      </div>
                     </div>
-                    <div className="space-y-2">
-                      <label htmlFor="symbol" className="text-sm font-medium">Party Symbol</label>
-                      <Input 
-                        id="symbol" 
-                        value={newParty.symbol} 
-                        onChange={(e) => setNewParty({ ...newParty, symbol: e.target.value })} 
-                        placeholder="🔵"
-                      />
-                    </div>
-                  </div>
-                  <DialogFooter>
-                    <Button variant="outline" onClick={() => setIsAddDialogOpen(false)}>Cancel</Button>
-                    <Button onClick={handleAddParty}>Add Party</Button>
-                  </DialogFooter>
-                </DialogContent>
-              </Dialog>
+                    <DialogFooter>
+                      <Button variant="outline" onClick={() => setIsAddDialogOpen(false)} disabled={isSubmitting}>Cancel</Button>
+                      <Button onClick={handleAddParty} disabled={isSubmitting}>
+                        {isSubmitting ? 'Adding...' : 'Add Party'}
+                      </Button>
+                    </DialogFooter>
+                  </DialogContent>
+                </Dialog>
+              </div>
             </div>
             
             {/* Parties Table */}
@@ -148,7 +190,25 @@ const ManageParties = () => {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {parties.length > 0 ? (
+                  {loading ? (
+                    // Loading skeleton
+                    Array.from({ length: 3 }).map((_, index) => (
+                      <TableRow key={`skeleton-${index}`}>
+                        <TableCell>
+                          <Skeleton className="h-10 w-10 rounded-full" />
+                        </TableCell>
+                        <TableCell>
+                          <Skeleton className="h-4 w-[250px]" />
+                        </TableCell>
+                        <TableCell className="text-right">
+                          <div className="flex justify-end gap-2">
+                            <Skeleton className="h-8 w-8 rounded-full" />
+                            <Skeleton className="h-8 w-8 rounded-full" />
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                    ))
+                  ) : parties.length > 0 ? (
                     parties.map((party) => (
                       <TableRow key={party.id} className="animate-fade-in">
                         <TableCell className="font-medium text-2xl">
@@ -237,8 +297,10 @@ const ManageParties = () => {
             </div>
           )}
           <DialogFooter>
-            <Button variant="outline" onClick={() => setIsEditDialogOpen(false)}>Cancel</Button>
-            <Button onClick={handleEditParty}>Save Changes</Button>
+            <Button variant="outline" onClick={() => setIsEditDialogOpen(false)} disabled={isSubmitting}>Cancel</Button>
+            <Button onClick={handleEditParty} disabled={isSubmitting}>
+              {isSubmitting ? 'Saving...' : 'Save Changes'}
+            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -247,3 +309,4 @@ const ManageParties = () => {
 };
 
 export default ManageParties;
+

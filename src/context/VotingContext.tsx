@@ -1,6 +1,15 @@
 
-import { createContext, useContext, useState, ReactNode } from 'react';
+import { createContext, useContext, useState, ReactNode, useEffect } from 'react';
+import { toast } from 'sonner';
+import { 
+  fetchParties, addPartyToDb, updatePartyInDb, deletePartyFromDb,
+  fetchCandidates, addCandidateToDb, updateCandidateInDb, deleteCandidateFromDb,
+  fetchVoters, addVoterToDb, updateVoterInDb, deleteVoterFromDb,
+  castVoteInDb, fetchVotes
+} from '@/services/databaseService';
+import { Party as DbParty, Candidate as DbCandidate, Voter as DbVoter, Vote as DbVote } from '@/lib/supabase';
 
+// Client-side types for our application
 interface Party {
   id: string;
   name: string;
@@ -18,7 +27,7 @@ interface Voter {
   id: string;
   name: string;
   email: string;
-  aadhaarNumber: string; // Added Aadhaar number field
+  aadhaarNumber: string;
   hasVoted: boolean;
 }
 
@@ -29,114 +38,263 @@ interface Vote {
   timestamp: string;
 }
 
+// Helper functions to map between DB and client models
+const mapDbPartyToClient = (dbParty: DbParty): Party => ({
+  id: dbParty.id,
+  name: dbParty.name,
+  symbol: dbParty.symbol
+});
+
+const mapClientPartyToDb = (party: Omit<Party, 'id'>): Omit<DbParty, 'id'> => ({
+  name: party.name,
+  symbol: party.symbol
+});
+
+const mapDbCandidateToClient = (dbCandidate: DbCandidate): Candidate => ({
+  id: dbCandidate.id,
+  name: dbCandidate.name,
+  partyId: dbCandidate.party_id,
+  imageUrl: dbCandidate.image_url
+});
+
+const mapClientCandidateToDb = (candidate: Omit<Candidate, 'id'>): Omit<DbCandidate, 'id'> => ({
+  name: candidate.name,
+  party_id: candidate.partyId,
+  image_url: candidate.imageUrl
+});
+
+const mapDbVoterToClient = (dbVoter: DbVoter): Voter => ({
+  id: dbVoter.id,
+  name: dbVoter.name,
+  email: dbVoter.email,
+  aadhaarNumber: dbVoter.aadhaar_number,
+  hasVoted: dbVoter.has_voted
+});
+
+const mapClientVoterToDb = (voter: Omit<Voter, 'id' | 'hasVoted'>): Omit<DbVoter, 'id' | 'has_voted'> => ({
+  name: voter.name,
+  email: voter.email,
+  aadhaar_number: voter.aadhaarNumber
+});
+
+const mapDbVoteToClient = (dbVote: DbVote): Vote => ({
+  id: dbVote.id,
+  voterId: dbVote.voter_id,
+  candidateId: dbVote.candidate_id,
+  timestamp: dbVote.timestamp
+});
+
 interface VotingContextType {
   parties: Party[];
   candidates: Candidate[];
   voters: Voter[];
   votes: Vote[];
-  addParty: (party: Omit<Party, 'id'>) => void;
-  updateParty: (party: Party) => void;
-  deleteParty: (id: string) => void;
-  addCandidate: (candidate: Omit<Candidate, 'id'>) => void;
-  updateCandidate: (candidate: Candidate) => void;
-  deleteCandidate: (id: string) => void;
-  addVoter: (voter: Omit<Voter, 'id' | 'hasVoted'>) => void;
-  updateVoter: (voter: Voter) => void;
-  deleteVoter: (id: string) => void;
-  castVote: (voterId: string, candidateId: string) => void;
+  loading: boolean;
+  addParty: (party: Omit<Party, 'id'>) => Promise<void>;
+  updateParty: (party: Party) => Promise<void>;
+  deleteParty: (id: string) => Promise<void>;
+  addCandidate: (candidate: Omit<Candidate, 'id'>) => Promise<void>;
+  updateCandidate: (candidate: Candidate) => Promise<void>;
+  deleteCandidate: (id: string) => Promise<void>;
+  addVoter: (voter: Omit<Voter, 'id' | 'hasVoted'>) => Promise<void>;
+  updateVoter: (voter: Voter) => Promise<void>;
+  deleteVoter: (id: string) => Promise<void>;
+  castVote: (voterId: string, candidateId: string) => Promise<void>;
   getPartyById: (id: string) => Party | undefined;
   getCandidateById: (id: string) => Candidate | undefined;
   getVoterById: (id: string) => Voter | undefined;
   getVotesByParty: () => Record<string, number>;
+  refreshData: () => Promise<void>;
 }
 
 const VotingContext = createContext<VotingContextType | undefined>(undefined);
 
-// Sample data
-const initialParties: Party[] = [
-  { id: '1', name: 'Democratic Party', symbol: '🔵' },
-  { id: '2', name: 'Republican Party', symbol: '🔴' },
-  { id: '3', name: 'Green Party', symbol: '🟢' },
-];
-
-const initialCandidates: Candidate[] = [
-  { id: '1', name: 'John Smith', partyId: '1', imageUrl: 'https://i.pravatar.cc/150?img=1' },
-  { id: '2', name: 'Jane Doe', partyId: '2', imageUrl: 'https://i.pravatar.cc/150?img=5' },
-  { id: '3', name: 'Alex Johnson', partyId: '3', imageUrl: 'https://i.pravatar.cc/150?img=3' },
-];
-
-const initialVoters: Voter[] = [
-  { id: '1', name: 'Voter 1', email: 'voter1@example.com', aadhaarNumber: '123456789012', hasVoted: false },
-  { id: '2', name: 'Voter 2', email: 'voter2@example.com', aadhaarNumber: '987654321098', hasVoted: true },
-];
-
-const initialVotes: Vote[] = [
-  { id: '1', voterId: '2', candidateId: '1', timestamp: new Date().toISOString() },
-];
-
 export const VotingProvider = ({ children }: { children: ReactNode }) => {
-  const [parties, setParties] = useState<Party[]>(initialParties);
-  const [candidates, setCandidates] = useState<Candidate[]>(initialCandidates);
-  const [voters, setVoters] = useState<Voter[]>(initialVoters);
-  const [votes, setVotes] = useState<Vote[]>(initialVotes);
+  const [parties, setParties] = useState<Party[]>([]);
+  const [candidates, setCandidates] = useState<Candidate[]>([]);
+  const [voters, setVoters] = useState<Voter[]>([]);
+  const [votes, setVotes] = useState<Vote[]>([]);
+  const [loading, setLoading] = useState(true);
 
-  const addParty = (party: Omit<Party, 'id'>) => {
-    const newParty = { ...party, id: Date.now().toString() };
-    setParties([...parties, newParty]);
+  const refreshData = async () => {
+    setLoading(true);
+    try {
+      const [partiesData, candidatesData, votersData, votesData] = await Promise.all([
+        fetchParties(),
+        fetchCandidates(),
+        fetchVoters(),
+        fetchVotes()
+      ]);
+      
+      setParties(partiesData.map(mapDbPartyToClient));
+      setCandidates(candidatesData.map(mapDbCandidateToClient));
+      setVoters(votersData.map(mapDbVoterToClient));
+      setVotes(votesData.map(mapDbVoteToClient));
+    } catch (error) {
+      console.error('Error loading data:', error);
+      toast.error('Failed to load data from database');
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const updateParty = (party: Party) => {
-    setParties(parties.map(p => p.id === party.id ? party : p));
+  useEffect(() => {
+    refreshData();
+  }, []);
+
+  // Party operations
+  const addParty = async (party: Omit<Party, 'id'>) => {
+    try {
+      const newDbParty = await addPartyToDb(mapClientPartyToDb(party));
+      const newParty = mapDbPartyToClient(newDbParty);
+      setParties(prev => [...prev, newParty]);
+      return newParty;
+    } catch (error) {
+      console.error('Error adding party:', error);
+      toast.error('Failed to add party');
+      throw error;
+    }
   };
 
-  const deleteParty = (id: string) => {
-    setParties(parties.filter(p => p.id !== id));
+  const updateParty = async (party: Party) => {
+    try {
+      const updatedDbParty = await updatePartyInDb({
+        id: party.id,
+        name: party.name,
+        symbol: party.symbol
+      });
+      const updatedParty = mapDbPartyToClient(updatedDbParty);
+      setParties(prev => prev.map(p => p.id === updatedParty.id ? updatedParty : p));
+      return updatedParty;
+    } catch (error) {
+      console.error('Error updating party:', error);
+      toast.error('Failed to update party');
+      throw error;
+    }
   };
 
-  const addCandidate = (candidate: Omit<Candidate, 'id'>) => {
-    const newCandidate = { ...candidate, id: Date.now().toString() };
-    setCandidates([...candidates, newCandidate]);
+  const deleteParty = async (id: string) => {
+    try {
+      await deletePartyFromDb(id);
+      setParties(prev => prev.filter(p => p.id !== id));
+    } catch (error) {
+      console.error('Error deleting party:', error);
+      toast.error('Failed to delete party');
+      throw error;
+    }
   };
 
-  const updateCandidate = (candidate: Candidate) => {
-    setCandidates(candidates.map(c => c.id === candidate.id ? candidate : c));
+  // Candidate operations
+  const addCandidate = async (candidate: Omit<Candidate, 'id'>) => {
+    try {
+      const newDbCandidate = await addCandidateToDb(mapClientCandidateToDb(candidate));
+      const newCandidate = mapDbCandidateToClient(newDbCandidate);
+      setCandidates(prev => [...prev, newCandidate]);
+      return newCandidate;
+    } catch (error) {
+      console.error('Error adding candidate:', error);
+      toast.error('Failed to add candidate');
+      throw error;
+    }
   };
 
-  const deleteCandidate = (id: string) => {
-    setCandidates(candidates.filter(c => c.id !== id));
+  const updateCandidate = async (candidate: Candidate) => {
+    try {
+      const updatedDbCandidate = await updateCandidateInDb({
+        id: candidate.id,
+        name: candidate.name,
+        party_id: candidate.partyId,
+        image_url: candidate.imageUrl
+      });
+      const updatedCandidate = mapDbCandidateToClient(updatedDbCandidate);
+      setCandidates(prev => prev.map(c => c.id === updatedCandidate.id ? updatedCandidate : c));
+      return updatedCandidate;
+    } catch (error) {
+      console.error('Error updating candidate:', error);
+      toast.error('Failed to update candidate');
+      throw error;
+    }
   };
 
-  const addVoter = (voter: Omit<Voter, 'id' | 'hasVoted'>) => {
-    const newVoter = { ...voter, id: Date.now().toString(), hasVoted: false };
-    setVoters([...voters, newVoter]);
+  const deleteCandidate = async (id: string) => {
+    try {
+      await deleteCandidateFromDb(id);
+      setCandidates(prev => prev.filter(c => c.id !== id));
+    } catch (error) {
+      console.error('Error deleting candidate:', error);
+      toast.error('Failed to delete candidate');
+      throw error;
+    }
   };
 
-  const updateVoter = (voter: Voter) => {
-    setVoters(voters.map(v => v.id === voter.id ? voter : v));
+  // Voter operations
+  const addVoter = async (voter: Omit<Voter, 'id' | 'hasVoted'>) => {
+    try {
+      const newDbVoter = await addVoterToDb(mapClientVoterToDb(voter));
+      const newVoter = mapDbVoterToClient(newDbVoter);
+      setVoters(prev => [...prev, newVoter]);
+      return newVoter;
+    } catch (error) {
+      console.error('Error adding voter:', error);
+      toast.error('Failed to add voter');
+      throw error;
+    }
   };
 
-  const deleteVoter = (id: string) => {
-    setVoters(voters.filter(v => v.id !== id));
+  const updateVoter = async (voter: Voter) => {
+    try {
+      const updatedDbVoter = await updateVoterInDb({
+        id: voter.id,
+        name: voter.name,
+        email: voter.email,
+        aadhaar_number: voter.aadhaarNumber,
+        has_voted: voter.hasVoted
+      });
+      const updatedVoter = mapDbVoterToClient(updatedDbVoter);
+      setVoters(prev => prev.map(v => v.id === updatedVoter.id ? updatedVoter : v));
+      return updatedVoter;
+    } catch (error) {
+      console.error('Error updating voter:', error);
+      toast.error('Failed to update voter');
+      throw error;
+    }
   };
 
-  const castVote = (voterId: string, candidateId: string) => {
-    // Create a new vote
-    const newVote = {
-      id: Date.now().toString(),
-      voterId,
-      candidateId,
-      timestamp: new Date().toISOString(),
-    };
-    
-    // Update the voter's hasVoted status
-    setVoters(voters.map(voter => 
-      voter.id === voterId ? { ...voter, hasVoted: true } : voter
-    ));
-    
-    // Add the vote
-    setVotes([...votes, newVote]);
+  const deleteVoter = async (id: string) => {
+    try {
+      await deleteVoterFromDb(id);
+      setVoters(prev => prev.filter(v => v.id !== id));
+    } catch (error) {
+      console.error('Error deleting voter:', error);
+      toast.error('Failed to delete voter');
+      throw error;
+    }
   };
 
+  // Vote operations
+  const castVote = async (voterId: string, candidateId: string) => {
+    try {
+      // Create a hash for the vote (in a real app, this would be a blockchain transaction)
+      const hash = Math.random().toString(36).substring(2, 15);
+      
+      const newDbVote = await castVoteInDb(voterId, candidateId, hash);
+      const newVote = mapDbVoteToClient(newDbVote);
+      
+      // Update local state
+      setVotes(prev => [...prev, newVote]);
+      setVoters(prev => prev.map(voter => 
+        voter.id === voterId ? { ...voter, hasVoted: true } : voter
+      ));
+      
+      return newVote;
+    } catch (error) {
+      console.error('Error casting vote:', error);
+      toast.error('Failed to cast vote');
+      throw error;
+    }
+  };
+
+  // Helper methods
   const getPartyById = (id: string) => {
     return parties.find(party => party.id === id);
   };
@@ -173,6 +331,7 @@ export const VotingProvider = ({ children }: { children: ReactNode }) => {
     candidates,
     voters,
     votes,
+    loading,
     addParty,
     updateParty,
     deleteParty,
@@ -187,6 +346,7 @@ export const VotingProvider = ({ children }: { children: ReactNode }) => {
     getCandidateById,
     getVoterById,
     getVotesByParty,
+    refreshData
   };
 
   return (
@@ -203,3 +363,4 @@ export const useVoting = () => {
   }
   return context;
 };
+

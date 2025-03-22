@@ -40,8 +40,10 @@ Go to the SQL Editor in your Supabase dashboard and run the following SQL comman
 ```sql
 CREATE TABLE users (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  name TEXT NOT NULL,
   email TEXT UNIQUE NOT NULL,
-  password TEXT NOT NULL,
+  aadhaar_number TEXT UNIQUE NOT NULL,
+  has_voted BOOLEAN NOT NULL DEFAULT false,
   role TEXT NOT NULL DEFAULT 'voter',
   created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
   last_login TIMESTAMP WITH TIME ZONE
@@ -53,8 +55,7 @@ CREATE TABLE users (
 CREATE TABLE parties (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
   name TEXT NOT NULL,
-  logo_url TEXT,
-  description TEXT,
+  symbol TEXT NOT NULL,
   created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
 ```
@@ -65,9 +66,7 @@ CREATE TABLE candidates (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
   name TEXT NOT NULL,
   party_id UUID REFERENCES parties(id),
-  position TEXT NOT NULL,
-  bio TEXT,
-  photo_url TEXT,
+  image_url TEXT,
   created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
 ```
@@ -84,45 +83,47 @@ CREATE TABLE votes (
 );
 ```
 
-## Step 6: Set Up Authentication
+## Step 6: Enable Row Level Security (RLS)
 
-- In your Supabase dashboard, go to Authentication > Settings
-- Enable Email auth provider
-- Configure email templates if desired
-- Set your site URL to your local development URL (e.g., http://localhost:5173)
+For better security, enable Row Level Security on all tables and create appropriate policies:
 
-## Step 7: Connect Your App to Supabase
+```sql
+-- Enable RLS
+ALTER TABLE users ENABLE ROW LEVEL SECURITY;
+ALTER TABLE parties ENABLE ROW LEVEL SECURITY;
+ALTER TABLE candidates ENABLE ROW LEVEL SECURITY;
+ALTER TABLE votes ENABLE ROW LEVEL SECURITY;
 
-1. Install the Supabase client in your project:
-```sh
-npm install @supabase/supabase-js
+-- Create policies (simplified for demo - adjust according to your security needs)
+CREATE POLICY "Allow public read access to parties" ON parties FOR SELECT USING (true);
+CREATE POLICY "Allow public read access to candidates" ON candidates FOR SELECT USING (true);
+CREATE POLICY "Allow insert to parties for authenticated users" ON parties FOR INSERT WITH CHECK (auth.role() = 'authenticated');
+CREATE POLICY "Allow insert to candidates for authenticated users" ON candidates FOR INSERT WITH CHECK (auth.role() = 'authenticated');
 ```
 
-2. Create a Supabase client file at `src/lib/supabase.ts`:
-```typescript
-import { createClient } from '@supabase/supabase-js';
+## Step 7: Test Your Database Connection
 
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL as string;
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string;
+After setting up the environment variables and creating all required tables, start your application and test if the connection to Supabase is working:
 
-export const supabase = createClient(supabaseUrl, supabaseAnonKey);
-```
+1. Navigate to the "Manage Parties" page in the admin section
+2. Try to add a new party
+3. Check if the party appears in the list
+4. Also check your Supabase dashboard to confirm the data was stored
 
-3. Import and use the Supabase client in your components:
-```typescript
-import { supabase } from '@/lib/supabase';
+## Troubleshooting
 
-// Example query
-const getUsers = async () => {
-  const { data, error } = await supabase.from('users').select('*');
-  
-  if (error) {
-    console.error('Error fetching users:', error);
-    return [];
-  }
-  
-  return data;
-};
-```
+- If you see connection errors, verify your environment variables are correct
+- Check network requests in your browser's dev tools for specific error messages
+- Review Supabase logs in the dashboard for any backend errors
+- Make sure your IP is not blocked by Supabase (check Authentication > Policies)
+
+## Next Steps
+
+After successfully setting up the database:
+
+1. Add sample data for testing
+2. Configure authentication if needed
+3. Implement more sophisticated security policies based on your requirements
+4. Consider adding serverless functions for more complex operations
 
 Your Supabase database is now set up and ready to use with your BlockVote application!
