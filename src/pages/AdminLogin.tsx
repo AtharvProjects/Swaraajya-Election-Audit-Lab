@@ -71,11 +71,14 @@ const AdminLogin = () => {
     console.log('Verifying OTP:', data.otp);
     
     // Simulating validation - in a real app this would check against a server
+    // For testing purposes, the valid OTP is 123456
     if (data.otp === '123456') {
       toast({
         title: "Success",
         description: "Authentication successful. Redirecting to dashboard.",
       });
+      
+      // Add a delay before redirecting to allow the toast to be seen
       setTimeout(() => {
         navigate('/admin-dashboard');
       }, 1500);
@@ -88,6 +91,11 @@ const AdminLogin = () => {
       otpForm.reset();
     }
   };
+
+  // For debugging - log when the component mounts
+  React.useEffect(() => {
+    console.log('AdminLogin component mounted');
+  }, []);
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-blue-50 to-white">
