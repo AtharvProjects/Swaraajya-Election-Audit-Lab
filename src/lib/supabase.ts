@@ -18,8 +18,13 @@ const createMockClient = () => {
     error: new Error(errorMessage)
   });
   
-  // Create a chainable query builder that always returns empty results
+  // Create a chainable query builder that returns the correct response format
   const createQueryBuilder = () => {
+    const returnData = {
+      data: null,
+      error: new Error('Supabase not configured')
+    };
+
     const methods = {
       select: () => methods,
       insert: () => methods,
@@ -44,7 +49,19 @@ const createMockClient = () => {
       neq: () => methods,
       like: () => methods,
       ilike: () => methods,
+      
+      // Make sure all operations eventually resolve with a response object 
+      then: (callback: (result: typeof returnData) => any) => {
+        Promise.resolve(returnData).then(callback);
+        return methods;
+      }
     };
+    
+    // Add data and error properties to the methods object
+    Object.defineProperties(methods, {
+      data: { get: () => returnData.data },
+      error: { get: () => returnData.error }
+    });
     
     return methods;
   };

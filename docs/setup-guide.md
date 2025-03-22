@@ -45,12 +45,13 @@ VITE_SUPABASE_ANON_KEY=your_supabase_anon_key
 Replace the placeholder values with your actual Supabase credentials.
 
 **IMPORTANT TROUBLESHOOTING TIP:** 
-- The application will not work without proper Supabase credentials
-- You must create the `.env` file as shown above
-- Replace `your_supabase_project_url` with the actual URL from your Supabase dashboard
-- Replace `your_supabase_anon_key` with the actual anon key from your Supabase dashboard
+- The application will not connect to the database without proper Supabase credentials
+- You must create the `.env` file as shown above with valid credentials
+- Replace `your_supabase_project_url` with the actual URL from your Supabase dashboard (looks like: https://abcdefghijklm.supabase.co)
+- Replace `your_supabase_anon_key` with the actual anon key from your Supabase dashboard (a long string of characters)
 - After creating the .env file, restart your development server for the changes to take effect
-- Do not use placeholder values like "example-anon-key" as they will cause connection failures
+- If you see errors about "Supabase not configured", this means your environment variables are not set up correctly
+- The app will show a functional UI even with missing database credentials, but database operations will fail
 
 ### 4. Start the Development Server
 

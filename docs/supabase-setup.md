@@ -37,7 +37,8 @@ VITE_SUPABASE_ANON_KEY=your_supabase_anon_key
 - Replace `your_supabase_anon_key` with the actual anon key from your Supabase dashboard (a long string of characters)
 - After creating the .env file, restart your development server for the changes to take effect
 - Do not use placeholder values like "example-anon-key" as they will cause connection failures
-- If you don't set these values, the app will run but database operations will fail
+- If you don't set these values, the app will run but database operations will fail with "Supabase not configured" errors
+- You can verify if your connection is working by checking the browser console. You should see "Supabase client initialized with URL:" followed by your actual URL, not "MISSING"
 
 ## Step 5: Create Database Tables
 
@@ -137,6 +138,7 @@ If you encounter connection errors:
 - Verify that your tables are created correctly with the proper column names
 - Check that RLS policies are correctly set up for each table
 - Inspect the browser's developer console for specific error messages
+- If you see "Supabase not configured" errors, this means your environment variables are not set or are incorrect
 
 For "Failed to fetch" errors:
 
