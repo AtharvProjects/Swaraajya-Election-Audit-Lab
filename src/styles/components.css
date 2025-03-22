@@ -1,0 +1,126 @@
+
+@layer components {
+  .glass-effect {
+    @apply bg-white/10 backdrop-blur-lg backdrop-filter border border-white/20 shadow-lg;
+  }
+  
+  .card-hover {
+    @apply transition-all duration-300 hover:shadow-lg hover:translate-y-[-4px];
+  }
+  
+  .btn-primary {
+    @apply bg-primary text-primary-foreground hover:bg-primary/90 transition-colors;
+  }
+  
+  .btn-outline {
+    @apply border border-input bg-background hover:bg-accent hover:text-accent-foreground transition-colors;
+  }
+  
+  .shimmer {
+    @apply relative overflow-hidden before:absolute before:inset-0 before:-translate-x-full before:animate-shimmer before:bg-gradient-to-r before:from-transparent before:via-white/20 before:to-transparent;
+  }
+
+  /* Animated background classes */
+  .animated-gradient-bg {
+    @apply relative overflow-hidden;
+    background: linear-gradient(45deg, #2c3e50, #3498db, #2980b9, #9b59b6, #8e44ad, #2c3e50);
+    background-size: 400% 400%;
+    animation: gradient-shift 15s ease infinite;
+  }
+  
+  .animated-mesh-bg {
+    @apply relative overflow-hidden;
+    background-color: hsla(210, 40%, 98%, 1);
+    background-image:
+      radial-gradient(at 40% 20%, hsla(210, 100%, 50%, 0.1) 0px, transparent 50%),
+      radial-gradient(at 80% 0%, hsla(189, 100%, 56%, 0.1) 0px, transparent 50%),
+      radial-gradient(at 0% 50%, hsla(355, 100%, 93%, 0.1) 0px, transparent 50%),
+      radial-gradient(at 80% 50%, hsla(340, 100%, 76%, 0.1) 0px, transparent 50%),
+      radial-gradient(at 0% 100%, hsla(22, 100%, 77%, 0.1) 0px, transparent 50%),
+      radial-gradient(at 80% 100%, hsla(242, 100%, 70%, 0.1) 0px, transparent 50%),
+      radial-gradient(at 0% 0%, hsla(343, 100%, 76%, 0.1) 0px, transparent 50%);
+    animation: mesh-shift 15s ease infinite alternate;
+  }
+  
+  .floating-shapes {
+    @apply absolute inset-0 overflow-hidden z-0 opacity-30;
+  }
+  
+  .floating-shape {
+    @apply absolute bg-primary/10 rounded-full blur-3xl;
+    animation: float 20s infinite ease-in-out alternate;
+  }
+  
+  .floating-shape:nth-child(1) {
+    width: 400px; 
+    height: 400px;
+    top: -10%;
+    left: -10%;
+    animation-delay: 0s;
+    background: radial-gradient(circle, rgba(52,152,219,0.3) 0%, rgba(52,152,219,0) 70%);
+  }
+
+  .floating-shape:nth-child(2) {
+    width: 300px; 
+    height: 300px;
+    bottom: -5%;
+    right: -5%;
+    animation-delay: 5s;
+    background: radial-gradient(circle, rgba(155,89,182,0.3) 0%, rgba(155,89,182,0) 70%);
+  }
+
+  .floating-shape:nth-child(3) {
+    width: 250px; 
+    height: 250px;
+    top: 40%;
+    left: 60%;
+    animation-delay: 10s;
+    background: radial-gradient(circle, rgba(46,204,113,0.3) 0%, rgba(46,204,113,0) 70%);
+  }
+  
+  /* Blockchain-themed classes */
+  .blockchain-bg {
+    @apply relative bg-gradient-to-br from-primary/5 to-primary/10 overflow-hidden;
+  }
+  
+  .blockchain-grid {
+    @apply absolute inset-0 z-0 opacity-10;
+    background-image: 
+      linear-gradient(to right, rgba(52,152,219,0.1) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(52,152,219,0.1) 1px, transparent 1px);
+    background-size: 20px 20px;
+  }
+  
+  .cube-animation {
+    @apply relative;
+  }
+  
+  .cube-animation::before {
+    content: '';
+    @apply absolute w-12 h-12 border border-primary/40 opacity-50;
+    animation: cube-rotate 15s linear infinite;
+  }
+  
+  .node-network {
+    @apply absolute inset-0 z-0;
+  }
+  
+  .node {
+    @apply absolute w-2 h-2 rounded-full bg-primary/30;
+    animation: pulse-glow 3s infinite ease-in-out;
+  }
+  
+  .node-line {
+    @apply absolute h-px bg-primary/20 origin-left;
+    animation: line-grow 3s infinite ease-out;
+  }
+
+  /* Block Element */
+  .block-effect {
+    position: relative;
+  }
+
+  .block-reveal {
+    animation: reveal 1s cubic-bezier(0.77, 0, 0.18, 1);
+  }
+}
