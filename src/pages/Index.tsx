@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
@@ -19,7 +20,7 @@ const Index = () => {
   }, []);
 
   return (
-    <div className="min-h-screen flex flex-col bg-gradient-to-b from-background to-secondary/30">
+    <div className="min-h-screen flex flex-col animated-mesh-bg">
       <Header />
       
       <main className="flex-1">
@@ -69,23 +70,24 @@ const Index = () => {
                 </Button>
               </Link>
               <Link to="/voter-login">
-                <Button size="lg" variant="outline" className="w-full sm:w-auto">
+                <Button size="lg" variant="outline" className="w-full sm:w-auto glass-effect text-foreground">
                   Login as Voter
                 </Button>
               </Link>
             </motion.div>
           </div>
           
-          {/* Background elements */}
-          <div className="absolute inset-0 z-0 overflow-hidden">
-            <div className="absolute -top-[30%] -right-[10%] w-[500px] h-[500px] bg-primary/5 rounded-full blur-3xl" />
-            <div className="absolute -bottom-[30%] -left-[10%] w-[500px] h-[500px] bg-primary/5 rounded-full blur-3xl" />
+          {/* Animated background elements */}
+          <div className="floating-shapes">
+            <div className="floating-shape"></div>
+            <div className="floating-shape"></div>
+            <div className="floating-shape"></div>
           </div>
         </section>
         
         {/* Features Section */}
-        <section className="py-20 px-6 bg-white">
-          <div className="max-w-6xl mx-auto">
+        <section className="py-20 px-6 bg-white relative overflow-hidden">
+          <div className="max-w-6xl mx-auto relative z-10">
             <div className="text-center mb-16">
               <h2 className="text-3xl font-bold tracking-tight mb-4">Key Features</h2>
               <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
@@ -118,7 +120,7 @@ const Index = () => {
                   whileInView={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.5, delay: index * 0.1 }}
                   viewport={{ once: true }}
-                  className="bg-card rounded-xl p-6 border border-border shadow-sm card-hover"
+                  className="bg-card rounded-xl p-6 border border-border shadow-sm card-hover glass-effect"
                 >
                   <div className="mb-4">{feature.icon}</div>
                   <h3 className="text-xl font-semibold mb-2">{feature.title}</h3>
@@ -127,11 +129,14 @@ const Index = () => {
               ))}
             </div>
           </div>
+          
+          {/* Subtle background gradient */}
+          <div className="absolute inset-0 bg-gradient-to-b from-transparent to-primary/5 z-0"></div>
         </section>
         
         {/* CTA Section */}
-        <section className="py-20 px-6 bg-primary text-primary-foreground">
-          <div className="max-w-4xl mx-auto text-center">
+        <section className="py-20 px-6 bg-primary text-primary-foreground relative">
+          <div className="max-w-4xl mx-auto text-center relative z-10">
             <h2 className="text-3xl font-bold tracking-tight mb-6">
               Ready to experience the future of voting?
             </h2>
@@ -149,6 +154,30 @@ const Index = () => {
                   Login as Voter
                 </Button>
               </Link>
+            </div>
+          </div>
+          
+          {/* Animated background for CTA */}
+          <div className="absolute inset-0 overflow-hidden">
+            <div className="absolute top-0 left-0 w-full h-full bg-primary">
+              <div className="absolute top-0 left-0 w-full h-full opacity-20">
+                <div className="absolute top-[-50%] left-[-50%] w-[200%] h-[200%] animate-rotate-slow">
+                  {[...Array(20)].map((_, i) => (
+                    <div 
+                      key={i} 
+                      className="absolute rounded-full bg-white/10"
+                      style={{
+                        width: `${Math.random() * 40 + 10}px`,
+                        height: `${Math.random() * 40 + 10}px`,
+                        top: `${Math.random() * 100}%`,
+                        left: `${Math.random() * 100}%`,
+                        animationDelay: `${Math.random() * 5}s`,
+                        animationDuration: `${Math.random() * 10 + 10}s`,
+                      }}
+                    />
+                  ))}
+                </div>
+              </div>
             </div>
           </div>
         </section>
