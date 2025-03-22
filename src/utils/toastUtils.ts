@@ -1,26 +1,22 @@
 
-import { toast } from "@/hooks/use-toast";
+import { toast } from "sonner";
 
 export const showToast = {
-  success: (title: string, description: string) => {
-    return toast({
-      title,
-      description,
+  success: (title: string, description?: string) => {
+    return toast.success(title, {
+      description
     });
   },
   
-  error: (title: string, description: string) => {
-    return toast({
-      title,
-      description,
-      variant: "destructive",
+  error: (title: string, description?: string) => {
+    return toast.error(title, {
+      description
     });
   },
   
-  info: (title: string, description: string) => {
-    return toast({
-      title,
-      description,
+  info: (title: string, description?: string) => {
+    return toast.info(title, {
+      description
     });
   }
 };

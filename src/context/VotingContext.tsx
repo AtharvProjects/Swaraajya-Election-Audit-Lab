@@ -148,7 +148,6 @@ export const VotingProvider = ({ children }: { children: ReactNode }) => {
       const newDbParty = await addPartyToDb(mapClientPartyToDb(party));
       const newParty = mapDbPartyToClient(newDbParty);
       setParties(prev => [...prev, newParty]);
-      return newParty;
     } catch (error) {
       console.error('Error adding party:', error);
       toast.error('Failed to add party');
@@ -165,7 +164,6 @@ export const VotingProvider = ({ children }: { children: ReactNode }) => {
       });
       const updatedParty = mapDbPartyToClient(updatedDbParty);
       setParties(prev => prev.map(p => p.id === updatedParty.id ? updatedParty : p));
-      return updatedParty;
     } catch (error) {
       console.error('Error updating party:', error);
       toast.error('Failed to update party');
@@ -190,7 +188,6 @@ export const VotingProvider = ({ children }: { children: ReactNode }) => {
       const newDbCandidate = await addCandidateToDb(mapClientCandidateToDb(candidate));
       const newCandidate = mapDbCandidateToClient(newDbCandidate);
       setCandidates(prev => [...prev, newCandidate]);
-      return newCandidate;
     } catch (error) {
       console.error('Error adding candidate:', error);
       toast.error('Failed to add candidate');
@@ -208,7 +205,6 @@ export const VotingProvider = ({ children }: { children: ReactNode }) => {
       });
       const updatedCandidate = mapDbCandidateToClient(updatedDbCandidate);
       setCandidates(prev => prev.map(c => c.id === updatedCandidate.id ? updatedCandidate : c));
-      return updatedCandidate;
     } catch (error) {
       console.error('Error updating candidate:', error);
       toast.error('Failed to update candidate');
@@ -233,7 +229,6 @@ export const VotingProvider = ({ children }: { children: ReactNode }) => {
       const newDbVoter = await addVoterToDb(mapClientVoterToDb(voter));
       const newVoter = mapDbVoterToClient(newDbVoter);
       setVoters(prev => [...prev, newVoter]);
-      return newVoter;
     } catch (error) {
       console.error('Error adding voter:', error);
       toast.error('Failed to add voter');
@@ -252,7 +247,6 @@ export const VotingProvider = ({ children }: { children: ReactNode }) => {
       });
       const updatedVoter = mapDbVoterToClient(updatedDbVoter);
       setVoters(prev => prev.map(v => v.id === updatedVoter.id ? updatedVoter : v));
-      return updatedVoter;
     } catch (error) {
       console.error('Error updating voter:', error);
       toast.error('Failed to update voter');
@@ -285,8 +279,6 @@ export const VotingProvider = ({ children }: { children: ReactNode }) => {
       setVoters(prev => prev.map(voter => 
         voter.id === voterId ? { ...voter, hasVoted: true } : voter
       ));
-      
-      return newVote;
     } catch (error) {
       console.error('Error casting vote:', error);
       toast.error('Failed to cast vote');
@@ -363,4 +355,3 @@ export const useVoting = () => {
   }
   return context;
 };
-

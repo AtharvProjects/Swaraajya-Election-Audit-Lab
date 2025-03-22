@@ -1,11 +1,15 @@
 
 import { createClient } from '@supabase/supabase-js';
 
-// Use environment variables with fallbacks for development
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || 'https://your-project.supabase.co';
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || 'your-anon-key';
+// Use environment variables with proper defaults
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || 'https://example.supabase.co';
+const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || 'example-anon-key';
 
+// Create the Supabase client
 export const supabase = createClient(supabaseUrl, supabaseAnonKey);
+
+// Log initialization for debugging
+console.log('Supabase client initialized with URL:', supabaseUrl);
 
 // Database types for better TypeScript support
 export type Party = {

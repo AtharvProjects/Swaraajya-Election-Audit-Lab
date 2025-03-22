@@ -20,17 +20,19 @@ This guide explains how to set up a free Supabase database for BlockVote.
 
 - In your project dashboard, go to Settings > API
 - Note down your:
-  - Project URL
+  - Project URL (starts with https://)
   - anon/public key
 
 ## Step 4: Set Up Environment Variables
 
-Create a `.env.local` file in the root of your BlockVote project with:
+Create a `.env` file in the root of your BlockVote project with:
 
 ```
 VITE_SUPABASE_URL=your_supabase_project_url
 VITE_SUPABASE_ANON_KEY=your_supabase_anon_key
 ```
+
+**Important:** After creating the .env file, restart your development server for the changes to take effect.
 
 ## Step 5: Create Database Tables
 
@@ -95,35 +97,52 @@ ALTER TABLE candidates ENABLE ROW LEVEL SECURITY;
 ALTER TABLE votes ENABLE ROW LEVEL SECURITY;
 
 -- Create policies (simplified for demo - adjust according to your security needs)
-CREATE POLICY "Allow public read access to parties" ON parties FOR SELECT USING (true);
-CREATE POLICY "Allow public read access to candidates" ON candidates FOR SELECT USING (true);
-CREATE POLICY "Allow insert to parties for authenticated users" ON parties FOR INSERT WITH CHECK (auth.role() = 'authenticated');
-CREATE POLICY "Allow insert to candidates for authenticated users" ON candidates FOR INSERT WITH CHECK (auth.role() = 'authenticated');
+CREATE POLICY "Public read access to parties" ON parties FOR SELECT USING (true);
+CREATE POLICY "Public read access to candidates" ON candidates FOR SELECT USING (true);
+CREATE POLICY "Public insert to parties" ON parties FOR INSERT WITH CHECK (true);
+CREATE POLICY "Public update to parties" ON parties FOR UPDATE USING (true);
+CREATE POLICY "Public delete from parties" ON parties FOR DELETE USING (true);
+CREATE POLICY "Public insert to candidates" ON candidates FOR INSERT WITH CHECK (true);
+CREATE POLICY "Public update to candidates" ON candidates FOR UPDATE USING (true);
+CREATE POLICY "Public delete from candidates" ON candidates FOR DELETE USING (true);
+CREATE POLICY "Public read access to users" ON users FOR SELECT USING (true);
+CREATE POLICY "Public insert to users" ON users FOR INSERT WITH CHECK (true);
+CREATE POLICY "Public update to users" ON users FOR UPDATE USING (true);
+CREATE POLICY "Public delete from users" ON users FOR DELETE USING (true);
+CREATE POLICY "Public read access to votes" ON votes FOR SELECT USING (true);
+CREATE POLICY "Public insert to votes" ON votes FOR INSERT WITH CHECK (true);
 ```
 
-## Step 7: Test Your Database Connection
+## Step 7: Verify Your Setup
 
-After setting up the environment variables and creating all required tables, start your application and test if the connection to Supabase is working:
+After setting up the tables and policies, refresh your application and check the browser console to ensure:
 
-1. Navigate to the "Manage Parties" page in the admin section
-2. Try to add a new party
-3. Check if the party appears in the list
-4. Also check your Supabase dashboard to confirm the data was stored
+1. The Supabase client is initialized correctly
+2. There are no API errors when accessing the database
 
-## Troubleshooting
+## Step 8: Troubleshooting
 
-- If you see connection errors, verify your environment variables are correct
-- Check network requests in your browser's dev tools for specific error messages
-- Review Supabase logs in the dashboard for any backend errors
-- Make sure your IP is not blocked by Supabase (check Authentication > Policies)
+If you encounter connection errors:
 
-## Next Steps
+- Ensure your environment variables are correctly set in the `.env` file
+- Check that your Supabase project is active and not in maintenance mode
+- Verify that your tables are created correctly with the proper column names
+- Check that RLS policies are correctly set up for each table
+- Inspect the browser's developer console for specific error messages
 
-After successfully setting up the database:
+For "Failed to fetch" errors:
 
-1. Add sample data for testing
-2. Configure authentication if needed
-3. Implement more sophisticated security policies based on your requirements
-4. Consider adding serverless functions for more complex operations
+- Make sure your Supabase URL is correct (should start with https://)
+- Verify your anon key is copied correctly
+- Ensure your Supabase instance is active and running
 
-Your Supabase database is now set up and ready to use with your BlockVote application!
+## Step 9: Add Sample Data
+
+For testing, you may want to add some sample data directly through the Supabase dashboard:
+
+1. Go to the Table Editor in your Supabase dashboard
+2. Select a table (e.g., "parties")
+3. Click "Insert Row" and add sample data
+4. Repeat for other tables as needed
+
+Your Supabase database is now set up and should be working with your BlockVote application!
