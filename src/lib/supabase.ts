@@ -2,22 +2,32 @@
 import { createClient } from '@supabase/supabase-js';
 
 // Use environment variables with proper defaults
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || '';
+const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || '';
 
 // Check if environment variables are properly set
 if (!supabaseUrl || !supabaseAnonKey) {
   console.error('Missing Supabase environment variables. Please set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in your .env file.');
 }
 
-// Create the Supabase client
-export const supabase = createClient(
-  supabaseUrl || '', 
-  supabaseAnonKey || ''
-);
+// Create a dummy client when credentials are missing to prevent runtime errors
+// This will allow the app to load, but database operations will fail gracefully
+const supabase = supabaseUrl && supabaseAnonKey 
+  ? createClient(supabaseUrl, supabaseAnonKey)
+  : {
+      from: () => ({
+        select: () => ({ data: [], error: new Error('Supabase not configured') }),
+        insert: () => ({ data: null, error: new Error('Supabase not configured') }),
+        update: () => ({ data: null, error: new Error('Supabase not configured') }),
+        delete: () => ({ data: null, error: new Error('Supabase not configured') }),
+        eq: () => ({ data: null, error: new Error('Supabase not configured') }),
+        order: () => ({ data: [], error: new Error('Supabase not configured') }),
+        single: () => ({ data: null, error: new Error('Supabase not configured') }),
+      }),
+    };
 
 // Log initialization for debugging
-console.log('Supabase client initialized with URL:', supabaseUrl);
+console.log('Supabase client initialized with URL:', supabaseUrl ? supabaseUrl : 'MISSING');
 
 // Database types for better TypeScript support
 export type Party = {
@@ -52,3 +62,5 @@ export type Vote = {
   hash?: string;
   blockchain_tx_hash?: string;
 }
+
+export { supabase };

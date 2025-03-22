@@ -35,7 +35,7 @@ npm install
 
 ### 3. Set Up Environment Variables
 
-Create a `.env.local` file in the root of your project:
+Create a `.env` file in the root of your project:
 
 ```
 VITE_SUPABASE_URL=your_supabase_project_url
@@ -43,6 +43,14 @@ VITE_SUPABASE_ANON_KEY=your_supabase_anon_key
 ```
 
 Replace the placeholder values with your actual Supabase credentials.
+
+**IMPORTANT TROUBLESHOOTING TIP:** 
+- The application will not work without proper Supabase credentials
+- You must create the `.env` file as shown above
+- Replace `your_supabase_project_url` with the actual URL from your Supabase dashboard
+- Replace `your_supabase_anon_key` with the actual anon key from your Supabase dashboard
+- After creating the .env file, restart your development server for the changes to take effect
+- Do not use placeholder values like "example-anon-key" as they will cause connection failures
 
 ### 4. Start the Development Server
 
