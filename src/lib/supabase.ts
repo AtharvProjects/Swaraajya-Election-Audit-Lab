@@ -28,7 +28,7 @@ const createMockClient = () => {
     });
   };
   
-  // Base query builder with methods that auto-generate data when needed
+  // Base query builder that returns proper Promises
   const createQueryBuilder = (table: keyof typeof mockDb) => {
     let filters: any[] = [];
     let selectedFields: string[] | null = null;
@@ -117,64 +117,66 @@ const createMockClient = () => {
       }
     };
     
-    // Create a proper Promise-based API for all methods
-    const createChainableMethod = (fn: (...args: any[]) => any) => {
-      return (...args: any[]) => {
-        fn(...args);
-        return builder;
-      };
+    // Create a builder that correctly implements the Promise interface
+    const builder: any = {};
+    
+    // Add methods that return the builder for chaining
+    builder.select = (fields?: string) => {
+      selectedFields = fields?.split(',').map(f => f.trim()) || null;
+      return builder;
     };
-
-    // The builder object with chainable methods
-    const builder = {
-      // SELECT operations
-      select: createChainableMethod((fields?: string) => {
-        selectedFields = fields?.split(',').map(f => f.trim()) || null;
-      }),
-      
-      order: createChainableMethod((field: string, options?: { ascending?: boolean }) => {
-        orderField = field;
-        orderDirection = options?.ascending === false ? 'desc' : 'asc';
-      }),
-      
-      limit: createChainableMethod((count: number) => {
-        limitCount = count;
-      }),
-      
-      single: () => {
-        limitCount = 1;
-        return Promise.resolve(executeQuery()).then(result => {
-          const singleResult = result.data ? 
-            Array.isArray(result.data) ? result.data[0] || null : result.data 
-            : null;
-          return { data: singleResult, error: result.error };
-        });
-      },
-      
-      // Filter operations
-      eq: createChainableMethod((field: string, value: any) => {
-        filters.push({ type: 'eq', field, value });
-      }),
-      
-      // Mutation operations
-      insert: createChainableMethod((data: any | any[]) => {
-        operation = 'insert';
-        insertData = Array.isArray(data) ? data : [data];
-      }),
-      
-      update: createChainableMethod((data: any) => {
-        operation = 'update';
-        updateData = data;
-      }),
-      
-      delete: createChainableMethod(() => {
-        operation = 'delete';
-      }),
-      
-      // Execute the query and return a real Promise
-      then: (onFulfilled?: any, onRejected?: any) => {
-        return Promise.resolve(executeQuery()).then(onFulfilled, onRejected);
-      }
+    
+    builder.order = (field: string, options?: { ascending?: boolean }) => {
+      orderField = field;
+      orderDirection = options?.ascending === false ? 'desc' : 'asc';
+      return builder;
+    };
+    
+    builder.limit = (count: number) => {
+      limitCount = count;
+      return builder;
+    };
+    
+    builder.single = () => {
+      limitCount = 1;
+      const promise = new Promise<any>((resolve) => {
+        const result = executeQuery();
+        const singleResult = result.data ? 
+          Array.isArray(result.data) ? result.data[0] || null : result.data 
+          : null;
+        resolve({ data: singleResult, error: result.error });
+      });
+      return promise;
+    };
+    
+    builder.eq = (field: string, value: any) => {
+      filters.push({ type: 'eq', field, value });
+      return builder;
+    };
+    
+    builder.insert = (data: any | any[]) => {
+      operation = 'insert';
+      insertData = Array.isArray(data) ? data : [data];
+      return builder;
+    };
+    
+    builder.update = (data: any) => {
+      operation = 'update';
+      updateData = data;
+      return builder;
+    };
+    
+    builder.delete = () => {
+      operation = 'delete';
+      return builder;
+    };
+    
+    // Make the builder properly awaitable
+    builder.then = (onFulfilled?: any, onRejected?: any) => {
+      const promise = new Promise<any>((resolve) => {
+        resolve(executeQuery());
+      });
+      return promise.then(onFulfilled, onRejected);
     };
     
     return builder;

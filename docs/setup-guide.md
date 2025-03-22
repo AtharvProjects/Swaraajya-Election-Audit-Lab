@@ -33,7 +33,7 @@ cd blockvote
 npm install
 ```
 
-### 3. Set Up Environment Variables
+### 3. Set Up Environment Variables (REQUIRED for permanent data storage)
 
 Create a `.env` file in the root of your project:
 
@@ -44,14 +44,10 @@ VITE_SUPABASE_ANON_KEY=your_supabase_anon_key
 
 Replace the placeholder values with your actual Supabase credentials.
 
-**IMPORTANT TROUBLESHOOTING TIP:** 
-- The application will not connect to the database without proper Supabase credentials
-- You must create the `.env` file as shown above with valid credentials
-- Replace `your_supabase_project_url` with the actual URL from your Supabase dashboard (looks like: https://abcdefghijklm.supabase.co)
-- Replace `your_supabase_anon_key` with the actual anon key from your Supabase dashboard (a long string of characters)
-- After creating the .env file, restart your development server for the changes to take effect
-- If you see errors about "Supabase not configured", this means your environment variables are not set up correctly
-- The app will show a functional UI even with missing database credentials, but database operations will fail
+**IMPORTANT: For permanent data storage**
+- You must configure these environment variables with a real Supabase account
+- Without these variables, the app will use an in-memory database that resets when you refresh
+- Follow the detailed Supabase setup instructions in [supabase-setup.md](./supabase-setup.md)
 
 ### 4. Start the Development Server
 
@@ -63,16 +59,18 @@ Your app should now be running at http://localhost:5173/
 
 ## Additional Setup
 
-For complete functionality, you'll need to set up:
+For complete functionality with permanent data storage, you'll need to set up:
 
-1. [Supabase Database](./supabase-setup.md)
+1. [Supabase Database](./supabase-setup.md) - Essential for permanent data storage
 2. [Blockchain with Ganache](./blockchain-setup.md)
 
 ## Deployment
 
-For deployment, you can use services like:
+For deployment with permanent data storage, you can use services like:
 - [Netlify](https://www.netlify.com/)
 - [Vercel](https://vercel.com/)
 - [GitHub Pages](https://pages.github.com/)
 
 Simply connect your repository to these services and they will automatically build and deploy your application.
+
+**Important:** When deploying, make sure to configure your environment variables (VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY) in your deployment platform's settings.
