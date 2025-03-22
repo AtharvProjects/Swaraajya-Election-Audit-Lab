@@ -42,7 +42,7 @@ const Header = ({ isAdmin = false }: HeaderProps) => {
         
         {isHomePage && (
           <div className="flex items-center space-x-2">
-            <Link to="/admin-dashboard">
+            <Link to="/admin-login">
               <Button variant="outline" className="text-primary font-medium flex items-center gap-2">
                 <LogIn className="h-4 w-4" />
                 Admin

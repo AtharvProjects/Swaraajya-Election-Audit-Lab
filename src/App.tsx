@@ -7,6 +7,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { VotingProvider } from "@/context/VotingContext";
 import Index from "./pages/Index";
 import AdminDashboard from "./pages/AdminDashboard";
+import AdminLogin from "./pages/AdminLogin";
 import VoterDashboard from "./pages/VoterDashboard";
 import VoterLogin from "./pages/VoterLogin";
 import ManageParties from "./pages/ManageParties";
@@ -27,6 +28,7 @@ const App = () => (
         <BrowserRouter>
           <Routes>
             <Route path="/" element={<Index />} />
+            <Route path="/admin-login" element={<AdminLogin />} />
             <Route path="/admin-dashboard" element={<AdminDashboard />} />
             <Route path="/voter-login" element={<VoterLogin />} />
             <Route path="/voter-dashboard" element={<VoterDashboard />} />
