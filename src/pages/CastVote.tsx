@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react';
 import { VoteIcon, ShieldCheckIcon, InfoIcon, Server, Lock } from 'lucide-react';
 import Header from '@/components/Header';
@@ -27,6 +26,7 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from '@/components/ui/badge';
 import { toast } from 'sonner';
+import { blockchainService } from '@/services/blockchainService';
 
 const CastVote = () => {
   const { candidates, parties, castVote, getPartyById } = useVoting();
@@ -36,38 +36,77 @@ const CastVote = () => {
   const [isConnectingWallet, setIsConnectingWallet] = useState(false);
   const [walletConnected, setWalletConnected] = useState(false);
   const [walletAddress, setWalletAddress] = useState<string | null>(null);
-  
-  // Mock blockchain transaction hash
   const [transactionHash, setTransactionHash] = useState<string | null>(null);
+  const [blockchainError, setBlockchainError] = useState<string | null>(null);
   
-  // In a real app, you would fetch the current voter's info
+  useEffect(() => {
+    const checkWalletConnection = async () => {
+      if (blockchainService.isInitialized()) {
+        try {
+          const accounts = await window.ethereum.request({ method: 'eth_accounts' });
+          if (accounts && accounts.length > 0) {
+            setWalletAddress(accounts[0]);
+            setWalletConnected(true);
+          }
+        } catch (error) {
+          console.error("Error checking wallet connection:", error);
+        }
+      }
+    };
+    
+    checkWalletConnection();
+  }, []);
+  
   const currentVoter = {
     id: "voter-01",
     name: "John Doe",
     hasVoted: false
   };
   
-  // Check if voter has already voted
   useEffect(() => {
     setIsVoteCast(currentVoter.hasVoted);
-  }, [currentVoter.hasVoted]);
+    
+    const checkBlockchainVoteStatus = async () => {
+      if (walletConnected && walletAddress) {
+        try {
+          const hasVoted = await blockchainService.checkIfVoted(walletAddress);
+          if (hasVoted) {
+            setIsVoteCast(true);
+            toast.info("You have already voted according to blockchain records");
+          }
+        } catch (error) {
+          console.error("Error checking blockchain vote status:", error);
+        }
+      }
+    };
+    
+    checkBlockchainVoteStatus();
+  }, [currentVoter.hasVoted, walletConnected, walletAddress]);
   
-  // Simulate connecting to MetaMask
   const connectWallet = async () => {
     setIsConnectingWallet(true);
+    setBlockchainError(null);
     
     try {
-      // Simulating wallet connection - in a real app, you would use ethers.js or web3.js
-      await new Promise(resolve => setTimeout(resolve, 1500));
+      const account = await blockchainService.requestAccount();
       
-      const mockAddress = "0x" + Math.random().toString(16).slice(2, 12) + "...";
-      setWalletAddress(mockAddress);
-      setWalletConnected(true);
-      
-      toast.success("Wallet connected successfully!", {
-        description: `Connected to address ${mockAddress}`,
-      });
+      if (account) {
+        setWalletAddress(account);
+        setWalletConnected(true);
+        
+        toast.success("Wallet connected successfully!", {
+          description: `Connected to address ${account}`,
+        });
+      } else {
+        toast.error("Failed to connect wallet", {
+          description: "No accounts available or user rejected the request.",
+        });
+      }
     } catch (error) {
+      console.error("Error connecting wallet:", error);
+      const errorMessage = error instanceof Error ? error.message : "Unknown error";
+      setBlockchainError(errorMessage);
+      
       toast.error("Failed to connect wallet", {
         description: "Please make sure MetaMask is installed and unlocked.",
       });
@@ -85,39 +124,36 @@ const CastVote = () => {
         return;
       }
       
-      // Show loading toast for blockchain transaction
-      toast.loading('Initiating blockchain transaction...', {
-        duration: 2000,
+      const loadingToast = toast.loading('Initiating blockchain transaction...', {
+        duration: 5000,
       });
       
-      // Simulate blockchain transaction delay
-      await new Promise(resolve => setTimeout(resolve, 2000));
-      
-      // Cast vote in app state
-      castVote(currentVoter.id, selectedCandidate);
-      setIsVoteCast(true);
-      setConfirmDialogOpen(false);
-      
-      // Generate mock transaction hash
-      const mockTxHash = "0x" + Array.from({length: 40}, () => 
-        Math.floor(Math.random() * 16).toString(16)
-      ).join('');
-      setTransactionHash(mockTxHash);
-      
-      // Show success messages
-      toast.success('Your vote has been cast successfully!', {
-        description: 'Thank you for participating in the election.',
-      });
-      
-      // Simulate a blockchain transaction confirmation
-      toast.loading('Recording vote on blockchain...', {
-        duration: 3000,
-        onAutoClose: () => {
+      try {
+        const txHash = await blockchainService.castVote(selectedCandidate);
+        
+        if (txHash) {
+          await castVote(currentVoter.id, selectedCandidate);
+          setIsVoteCast(true);
+          setConfirmDialogOpen(false);
+          setTransactionHash(txHash);
+          
+          toast.success('Your vote has been cast successfully!', {
+            description: 'Thank you for participating in the election.',
+          });
+          
           toast.success('Vote successfully recorded on blockchain', {
-            description: 'Your vote is now immutable and verifiable.'
+            description: `Transaction hash: ${txHash.substring(0, 10)}...`,
           });
         }
-      });
+      } catch (error) {
+        console.error('Blockchain voting error:', error);
+        const errorMessage = error instanceof Error ? error.message : "Unknown error";
+        setBlockchainError(errorMessage);
+        
+        toast.error('Failed to cast vote on blockchain', {
+          description: errorMessage || 'Please try again or contact support.',
+        });
+      }
     }
   };
   
@@ -128,7 +164,6 @@ const CastVote = () => {
       <div className="flex-1 flex flex-col overflow-hidden blockchain-bg">
         <Header />
         
-        {/* Blockchain visual elements */}
         <div className="blockchain-grid"></div>
         <div className="node-network">
           {[...Array(15)].map((_, i) => (
@@ -168,7 +203,6 @@ const CastVote = () => {
                 <p className="text-muted-foreground">Select a candidate to vote for</p>
               </div>
               
-              {/* Wallet Connection Button */}
               {!walletConnected ? (
                 <Button 
                   variant="outline" 
@@ -191,12 +225,35 @@ const CastVote = () => {
               ) : (
                 <div className="flex items-center gap-2 bg-green-50 text-green-700 px-3 py-1.5 rounded-full border border-green-200">
                   <div className="h-2 w-2 bg-green-500 rounded-full animate-pulse"></div>
-                  <span className="text-sm font-medium">{walletAddress}</span>
+                  <span className="text-sm font-medium">{walletAddress?.substring(0, 6)}...{walletAddress?.substring(walletAddress.length - 4)}</span>
                 </div>
               )}
             </div>
             
-            {/* Voting Status Card */}
+            {blockchainError && (
+              <Card className="mb-8 border-2 border-red-300 animate-fade-in bg-red-50 glass-effect">
+                <CardHeader className="pb-2">
+                  <CardTitle className="flex items-center gap-2 text-red-600 text-base">
+                    <InfoIcon className="h-5 w-5" />
+                    Blockchain Connection Error
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-sm text-red-600">{blockchainError}</p>
+                  <div className="mt-3">
+                    <Button 
+                      variant="outline" 
+                      size="sm" 
+                      className="bg-white hover:bg-red-50"
+                      onClick={() => setBlockchainError(null)}
+                    >
+                      Dismiss
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            )}
+            
             {isVoteCast ? (
               <Card className="mb-8 border-2 border-primary/50 animate-fade-in bg-emerald-50 glass-effect">
                 <CardHeader>
@@ -214,7 +271,6 @@ const CastVote = () => {
                     while maintaining your anonymity.
                   </p>
                   
-                  {/* Blockchain transaction details */}
                   <div className="mt-4 p-3 bg-emerald-100/50 rounded-lg text-sm">
                     <div className="flex items-center gap-2 mb-2">
                       <Lock className="h-4 w-4 text-emerald-700" />
@@ -272,7 +328,6 @@ const CastVote = () => {
               </Card>
             )}
             
-            {/* Candidates Grid */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {candidates.map((candidate) => {
                 const party = getPartyById(candidate.partyId);
