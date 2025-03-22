@@ -3,6 +3,22 @@
 
 This guide explains how to set up a free Supabase database for BlockVote.
 
+## Important: Two Data Storage Options
+
+BlockVote now provides two ways to store data:
+
+1. **Browser Storage (No setup required)**
+   - Data is stored in your browser's localStorage
+   - Data persists through page refreshes
+   - No need to set up Supabase or configure environment variables
+   - Limitations: Data is device-specific and lost if browser data is cleared
+
+2. **Supabase Cloud Database (Recommended)**
+   - Data is stored securely in the cloud
+   - Data persists across all devices and browsers
+   - Requires the setup steps below
+   - Provides enterprise-grade reliability and security
+
 ## Step 1: Create a Supabase Account
 
 - Go to [Supabase](https://supabase.io/) and sign up for a free account
@@ -36,9 +52,7 @@ VITE_SUPABASE_ANON_KEY=your_supabase_anon_key
 - Replace `your_supabase_project_url` with the actual URL from your Supabase dashboard (looks like: https://abcdefghijklm.supabase.co)
 - Replace `your_supabase_anon_key` with the actual anon key from your Supabase dashboard (a long string of characters)
 - After creating the .env file, restart your development server for the changes to take effect
-- Do not use placeholder values like "example-anon-key" as they will cause connection failures
-- If you don't set these values, the app will run but database operations will fail with "Supabase not configured" errors
-- You can verify if your connection is working by checking the browser console. You should see "Supabase client initialized with URL:" followed by your actual URL, not "MISSING"
+- If you don't set these values, the app will fall back to browser localStorage, which is less reliable but still persists data between refreshes
 
 ## Step 5: Create Database Tables
 
@@ -123,9 +137,9 @@ CREATE POLICY "Public insert to votes" ON votes FOR INSERT WITH CHECK (true);
 
 After setting up the tables and policies, refresh your application and check the browser console to ensure:
 
-1. The Supabase client is initialized correctly - you should see a log message "Supabase client initialized with URL:" followed by your actual URL, not a placeholder or "MISSING"
+1. The Supabase client is initialized correctly - you should see a log message "Supabase client initialized with URL:" followed by your actual URL, not "MOCK DATABASE"
 2. Data is being fetched from the database without errors
-3. If you see "Supabase client initialized with URL: MISSING" in the console, it means your environment variables are not set correctly
+3. If you see "Supabase client initialized with URL: MOCK DATABASE (localStorage)" in the console, it means your environment variables are not set, but data will still persist in browser storage
 
 ## Step 8: Troubleshooting
 
@@ -138,7 +152,6 @@ If you encounter connection errors:
 - Verify that your tables are created correctly with the proper column names
 - Check that RLS policies are correctly set up for each table
 - Inspect the browser's developer console for specific error messages
-- If you see "Supabase not configured" errors, this means your environment variables are not set or are incorrect
 
 For "Failed to fetch" errors:
 

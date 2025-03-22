@@ -12,12 +12,36 @@ if (!supabaseUrl || !supabaseAnonKey) {
 
 // Create a mock client that implements method chaining properly and generates mock data
 const createMockClient = () => {
-  // Storage for mock data
-  const mockDb = {
-    parties: [] as any[],
-    candidates: [] as any[],
-    users: [] as any[],
-    votes: [] as any[]
+  // Storage for mock data - use localStorage to persist data between refreshes
+  const loadMockData = () => {
+    try {
+      const storedData = localStorage.getItem('blockvote_mock_data');
+      if (storedData) {
+        return JSON.parse(storedData);
+      }
+    } catch (error) {
+      console.error('Error loading mock data from localStorage:', error);
+    }
+    
+    // Default empty data structure
+    return {
+      parties: [],
+      candidates: [],
+      users: [],
+      votes: []
+    };
+  };
+  
+  // Initialize with stored data or empty defaults
+  const mockDb = loadMockData();
+  
+  // Save mock data to localStorage
+  const saveMockData = () => {
+    try {
+      localStorage.setItem('blockvote_mock_data', JSON.stringify(mockDb));
+    } catch (error) {
+      console.error('Error saving mock data to localStorage:', error);
+    }
   };
   
   // Helper to generate UUIDs for mock data
@@ -82,6 +106,7 @@ const createMockClient = () => {
             });
             
             mockDb[table] = [...mockDb[table], ...newItems];
+            saveMockData(); // Save to localStorage after insert
             return { data: newItems.length === 1 ? newItems[0] : newItems, error: null };
           }
           case 'update': {
@@ -97,6 +122,7 @@ const createMockClient = () => {
               }
               return item;
             });
+            saveMockData(); // Save to localStorage after update
             return { data: updatedItem, error: null };
           }
           case 'delete': {
@@ -108,6 +134,7 @@ const createMockClient = () => {
                 filter.value === item.id
               )
             );
+            saveMockData(); // Save to localStorage after delete
             return { data: { count: initialLength - mockDb[table].length }, error: null };
           }
         }
@@ -139,14 +166,16 @@ const createMockClient = () => {
     
     builder.single = () => {
       limitCount = 1;
-      const promise = new Promise<any>((resolve) => {
-        const result = executeQuery();
-        const singleResult = result.data ? 
-          Array.isArray(result.data) ? result.data[0] || null : result.data 
-          : null;
-        resolve({ data: singleResult, error: result.error });
-      });
-      return promise;
+      return {
+        then: (onFulfilled?: any, onRejected?: any) => {
+          const result = executeQuery();
+          const singleResult = result.data ? 
+            Array.isArray(result.data) ? result.data[0] || null : result.data 
+            : null;
+          const promise = Promise.resolve({ data: singleResult, error: result.error });
+          return promise.then(onFulfilled, onRejected);
+        }
+      };
     };
     
     builder.eq = (field: string, value: any) => {
@@ -173,9 +202,8 @@ const createMockClient = () => {
     
     // Make the builder properly awaitable
     builder.then = (onFulfilled?: any, onRejected?: any) => {
-      const promise = new Promise<any>((resolve) => {
-        resolve(executeQuery());
-      });
+      const result = executeQuery();
+      const promise = Promise.resolve(result);
       return promise.then(onFulfilled, onRejected);
     };
     
@@ -210,7 +238,8 @@ const supabase = supabaseUrl && supabaseAnonKey
   : createMockClient();
 
 // Log initialization for debugging
-console.log('Supabase client initialized with URL:', supabaseUrl ? supabaseUrl : 'MISSING');
+console.log('Supabase client initialized with URL:', supabaseUrl ? supabaseUrl : 'MOCK DATABASE (localStorage)');
+console.log('Data will', supabaseUrl ? 'persist in cloud database' : 'be stored in browser localStorage until cleared');
 
 // Database types for better TypeScript support
 export type Party = {

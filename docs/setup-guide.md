@@ -42,10 +42,24 @@ VITE_SUPABASE_URL=your_supabase_project_url
 VITE_SUPABASE_ANON_KEY=your_supabase_anon_key
 ```
 
-⚠️ **IMPORTANT: Without Supabase setup, data will reset when the page refreshes** ⚠️
+⚠️ **DATA PERSISTENCE OPTIONS** ⚠️
 
-For permanent data storage, you **MUST**:
-1. Create a Supabase account (free tier works fine)
+BlockVote provides two ways to store data:
+
+1. **Without Supabase setup (Basic option)**
+   - Data is stored in your browser's localStorage
+   - Data persists through page refreshes (but is lost if you clear browser data)
+   - Each device/browser has its own separate database
+   - Useful for quick demos or development
+
+2. **With Supabase setup (Recommended for production)**
+   - Data is stored in a cloud database
+   - Data persists across all devices and browsers
+   - Data is securely backed up
+   - Required for professional or production use
+
+For Supabase setup:
+1. Create a free Supabase account
 2. Set up your database tables as described in [supabase-setup.md](./supabase-setup.md)
 3. Copy your Supabase URL and anon key to the `.env` file
 4. Restart your development server
@@ -58,26 +72,28 @@ npm run dev
 
 Your app should now be running at http://localhost:5173/
 
-## Data Storage Modes
+## Data Storage Modes Explained
 
-BlockVote operates in two modes:
+BlockVote now operates in two modes:
 
-1. **Temporary Storage Mode (Default)**
-   - Uses an in-memory database that resets when the page refreshes
-   - All data (voters, parties, candidates, votes) is lost on refresh
-   - Useful for quick testing but not for real usage
+1. **Browser Storage Mode (Default without Supabase)**
+   - Uses browser localStorage to persist data between refreshes
+   - All data (voters, parties, candidates, votes) remains after page reloads
+   - Data is stored per-browser (not synchronized across devices)
+   - Data is lost if browser cache/localStorage is cleared
 
-2. **Permanent Storage Mode (Recommended)**
-   - Uses Supabase cloud database for persistent storage
-   - All data is preserved between sessions and page refreshes
-   - Required for any serious usage or testing
+2. **Cloud Database Mode (With Supabase)**
+   - Uses Supabase cloud database for enterprise-grade persistence
+   - All data is preserved across all devices and browsers
+   - Provides backup and recovery options
+   - Required for any production or multi-user usage
 
 ## Additional Setup
 
-For complete functionality with permanent data storage, you'll need to set up:
+For complete functionality with cloud database storage, you'll need to set up:
 
-1. [Supabase Database](./supabase-setup.md) - Essential for permanent data storage
-2. [Blockchain with Ganache](./blockchain-setup.md)
+1. [Supabase Database](./supabase-setup.md) - For multi-device, secure data storage
+2. [Blockchain with Ganache](./blockchain-setup.md) - For vote verification
 
 ## Deployment
 

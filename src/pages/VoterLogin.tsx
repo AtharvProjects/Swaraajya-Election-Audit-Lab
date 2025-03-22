@@ -44,14 +44,14 @@ const VoterLogin = () => {
     setLoading(true);
     
     try {
-      // Try to get the voter directly from the database instead of local state
+      // First try to get the voter from Supabase or local storage
       const { data: voterData, error } = await supabase
         .from('users')
         .select('*')
         .eq('aadhaar_number', values.aadhaarNumber)
         .single();
       
-      if (error) {
+      if (error && !error.message.includes('Supabase not configured')) {
         console.error('Error fetching voter:', error);
         toast.error("Error verifying voter");
         setLoading(false);
@@ -67,7 +67,16 @@ const VoterLogin = () => {
         localStorage.setItem('currentVoterId', voterData.id);
         navigate("/voter-dashboard");
       } else {
-        toast.error("Invalid Aadhaar number or voter not registered");
+        // If not found in database, check the context (which might be from localStorage)
+        const voter = voters.find(v => v.aadhaarNumber === values.aadhaarNumber);
+        
+        if (voter) {
+          toast.success("Login successful!");
+          localStorage.setItem('currentVoterId', voter.id);
+          navigate("/voter-dashboard");
+        } else {
+          toast.error("Invalid Aadhaar number or voter not registered");
+        }
       }
     } catch (error) {
       console.error('Login error:', error);
