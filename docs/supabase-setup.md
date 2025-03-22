@@ -33,10 +33,11 @@ VITE_SUPABASE_ANON_KEY=your_supabase_anon_key
 ```
 
 **IMPORTANT:** 
-- Replace `your_supabase_project_url` with the actual URL from your Supabase dashboard
-- Replace `your_supabase_anon_key` with the actual anon key from your Supabase dashboard
+- Replace `your_supabase_project_url` with the actual URL from your Supabase dashboard (looks like: https://abcdefghijklm.supabase.co)
+- Replace `your_supabase_anon_key` with the actual anon key from your Supabase dashboard (a long string of characters)
 - After creating the .env file, restart your development server for the changes to take effect
 - Do not use placeholder values like "example-anon-key" as they will cause connection failures
+- If you don't set these values, the app will run but database operations will fail
 
 ## Step 5: Create Database Tables
 
@@ -121,14 +122,16 @@ CREATE POLICY "Public insert to votes" ON votes FOR INSERT WITH CHECK (true);
 
 After setting up the tables and policies, refresh your application and check the browser console to ensure:
 
-1. The Supabase client is initialized correctly - you should see a log message "Supabase client initialized with URL:" followed by your actual URL, not a placeholder
+1. The Supabase client is initialized correctly - you should see a log message "Supabase client initialized with URL:" followed by your actual URL, not a placeholder or "MISSING"
 2. Data is being fetched from the database without errors
+3. If you see "Supabase client initialized with URL: MISSING" in the console, it means your environment variables are not set correctly
 
 ## Step 8: Troubleshooting
 
 If you encounter connection errors:
 
-- Double-check that your environment variables in `.env` match exactly with the values from your Supabase dashboard
+- Double-check that your `.env` file is in the root directory of your project
+- Make sure the variable names are exactly `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`
 - Ensure there are no trailing spaces or extra characters in your URL or anon key
 - Make sure your Supabase project is active and not in maintenance mode
 - Verify that your tables are created correctly with the proper column names

@@ -10,21 +10,71 @@ if (!supabaseUrl || !supabaseAnonKey) {
   console.error('Missing Supabase environment variables. Please set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in your .env file.');
 }
 
-// Create a dummy client when credentials are missing to prevent runtime errors
-// This will allow the app to load, but database operations will fail gracefully
+// Create a mock client that implements method chaining properly
+const createMockClient = () => {
+  // Basic response factory
+  const createResponse = (data: any = null, errorMessage = 'Supabase not configured') => ({
+    data,
+    error: new Error(errorMessage)
+  });
+  
+  // Create a chainable query builder that always returns empty results
+  const createQueryBuilder = () => {
+    const methods = {
+      select: () => createResponse([]),
+      insert: () => createResponse(null),
+      update: () => createResponse(null),
+      delete: () => createResponse(null),
+      eq: () => methods,
+      order: () => methods,
+      single: () => createResponse(null),
+      match: () => methods,
+      in: () => methods,
+      limit: () => methods,
+      range: () => methods,
+      gt: () => methods,
+      lt: () => methods,
+      gte: () => methods,
+      lte: () => methods,
+      not: () => methods,
+      or: () => methods,
+      filter: () => methods,
+      contains: () => methods,
+      textSearch: () => methods,
+      neq: () => methods,
+      like: () => methods,
+      ilike: () => methods,
+    };
+    
+    return methods;
+  };
+  
+  // Create the mock client
+  return {
+    from: () => createQueryBuilder(),
+    auth: {
+      signIn: () => createResponse(null),
+      signUp: () => createResponse(null),
+      signOut: () => createResponse(null),
+      getUser: () => createResponse(null),
+      onAuthStateChange: () => ({ data: { subscription: { unsubscribe: () => {} } } }),
+    },
+    storage: {
+      from: () => ({
+        upload: () => createResponse(null),
+        download: () => createResponse(null),
+        list: () => createResponse([]),
+        remove: () => createResponse(null),
+        getPublicUrl: () => ({ data: { publicUrl: '' } }),
+      }),
+    },
+  };
+};
+
+// Create the real client or use the mock client
 const supabase = supabaseUrl && supabaseAnonKey 
   ? createClient(supabaseUrl, supabaseAnonKey)
-  : {
-      from: () => ({
-        select: () => ({ data: [], error: new Error('Supabase not configured') }),
-        insert: () => ({ data: null, error: new Error('Supabase not configured') }),
-        update: () => ({ data: null, error: new Error('Supabase not configured') }),
-        delete: () => ({ data: null, error: new Error('Supabase not configured') }),
-        eq: () => ({ data: null, error: new Error('Supabase not configured') }),
-        order: () => ({ data: [], error: new Error('Supabase not configured') }),
-        single: () => ({ data: null, error: new Error('Supabase not configured') }),
-      }),
-    };
+  : createMockClient();
 
 // Log initialization for debugging
 console.log('Supabase client initialized with URL:', supabaseUrl ? supabaseUrl : 'MISSING');
