@@ -1,6 +1,6 @@
 
 import { Link } from 'react-router-dom';
-import { Box } from 'lucide-react';
+import { Box, LogIn } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { useLocation } from 'react-router-dom';
@@ -43,13 +43,15 @@ const Header = ({ isAdmin = false }: HeaderProps) => {
         {isHomePage && (
           <div className="flex items-center space-x-2">
             <Link to="/admin-dashboard">
-              <Button variant="outline" className="text-primary font-medium">
-                Sign In
+              <Button variant="outline" className="text-primary font-medium flex items-center gap-2">
+                <LogIn className="h-4 w-4" />
+                Admin
               </Button>
             </Link>
             <Link to="/voter-login">
-              <Button variant="default" className="font-medium">
-                Sign Up
+              <Button variant="default" className="font-medium flex items-center gap-2">
+                <LogIn className="h-4 w-4" />
+                Voter Login
               </Button>
             </Link>
           </div>
