@@ -76,7 +76,9 @@ const AdminLogin = () => {
         title: "Success",
         description: "Authentication successful. Redirecting to dashboard.",
       });
-      navigate('/admin-dashboard');
+      setTimeout(() => {
+        navigate('/admin-dashboard');
+      }, 1500);
     } else {
       toast({
         title: "Invalid OTP",
