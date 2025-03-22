@@ -18,6 +18,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import Header from "@/components/Header";
+import { supabase } from "@/lib/supabase";
 
 const voterLoginSchema = z.object({
   aadhaarNumber: z
@@ -28,7 +29,7 @@ const voterLoginSchema = z.object({
 });
 
 const VoterLogin = () => {
-  const { voters } = useVoting();
+  const { voters, refreshData } = useVoting();
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
 
@@ -39,23 +40,41 @@ const VoterLogin = () => {
     },
   });
 
-  const onSubmit = (values: z.infer<typeof voterLoginSchema>) => {
+  const onSubmit = async (values: z.infer<typeof voterLoginSchema>) => {
     setLoading(true);
     
-    // Simulate a network request
-    setTimeout(() => {
-      const voter = voters.find(v => v.aadhaarNumber === values.aadhaarNumber);
+    try {
+      // Try to get the voter directly from the database instead of local state
+      const { data: voterData, error } = await supabase
+        .from('users')
+        .select('*')
+        .eq('aadhaar_number', values.aadhaarNumber)
+        .single();
       
-      if (voter) {
+      if (error) {
+        console.error('Error fetching voter:', error);
+        toast.error("Error verifying voter");
+        setLoading(false);
+        return;
+      }
+      
+      if (voterData) {
+        // Refresh data to make sure we have the latest state
+        await refreshData();
+        
         toast.success("Login successful!");
-        // In a real app, you would set some auth state here
+        // Store voter ID in localStorage for persistence
+        localStorage.setItem('currentVoterId', voterData.id);
         navigate("/voter-dashboard");
       } else {
         toast.error("Invalid Aadhaar number or voter not registered");
       }
-      
+    } catch (error) {
+      console.error('Login error:', error);
+      toast.error("Login failed. Please try again.");
+    } finally {
       setLoading(false);
-    }, 1000);
+    }
   };
 
   return (
@@ -106,10 +125,16 @@ const VoterLogin = () => {
             </Form>
           </CardContent>
           
-          <CardFooter className="flex justify-center">
+          <CardFooter className="flex flex-col gap-2 items-center">
             <p className="text-sm text-muted-foreground">
               Your Aadhaar number must be registered by an admin to login
             </p>
+            <div className="text-xs bg-muted p-2 rounded w-full">
+              <p className="font-semibold">For testing:</p>
+              <p>1. Go to Admin Dashboard → Manage Voters</p>
+              <p>2. Add a voter with Aadhaar number</p>
+              <p>3. Use that number to login here</p>
+            </div>
           </CardFooter>
         </Card>
       </div>

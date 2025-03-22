@@ -42,12 +42,13 @@ VITE_SUPABASE_URL=your_supabase_project_url
 VITE_SUPABASE_ANON_KEY=your_supabase_anon_key
 ```
 
-Replace the placeholder values with your actual Supabase credentials.
+⚠️ **IMPORTANT: Without Supabase setup, data will reset when the page refreshes** ⚠️
 
-**IMPORTANT: For permanent data storage**
-- You must configure these environment variables with a real Supabase account
-- Without these variables, the app will use an in-memory database that resets when you refresh
-- Follow the detailed Supabase setup instructions in [supabase-setup.md](./supabase-setup.md)
+For permanent data storage, you **MUST**:
+1. Create a Supabase account (free tier works fine)
+2. Set up your database tables as described in [supabase-setup.md](./supabase-setup.md)
+3. Copy your Supabase URL and anon key to the `.env` file
+4. Restart your development server
 
 ### 4. Start the Development Server
 
@@ -56,6 +57,20 @@ npm run dev
 ```
 
 Your app should now be running at http://localhost:5173/
+
+## Data Storage Modes
+
+BlockVote operates in two modes:
+
+1. **Temporary Storage Mode (Default)**
+   - Uses an in-memory database that resets when the page refreshes
+   - All data (voters, parties, candidates, votes) is lost on refresh
+   - Useful for quick testing but not for real usage
+
+2. **Permanent Storage Mode (Recommended)**
+   - Uses Supabase cloud database for persistent storage
+   - All data is preserved between sessions and page refreshes
+   - Required for any serious usage or testing
 
 ## Additional Setup
 
