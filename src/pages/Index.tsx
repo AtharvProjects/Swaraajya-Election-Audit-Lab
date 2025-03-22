@@ -1,14 +1,15 @@
-
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Box, ShieldCheckIcon, LockIcon, LineChart, Github, Linkedin, Twitter } from 'lucide-react';
+import { ShieldCheckIcon, LockIcon, ListIcon, UserIcon, VoteIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
+import { useVoting } from '@/context/VotingContext';
 import Header from '@/components/Header';
+import { Card, CardContent } from '@/components/ui/card';
 
 const Index = () => {
   const [scrollY, setScrollY] = useState(0);
+  const { candidates, votes } = useVoting();
   
   useEffect(() => {
     const handleScroll = () => {
@@ -20,118 +21,99 @@ const Index = () => {
   }, []);
 
   return (
-    <div className="min-h-screen flex flex-col animated-mesh-bg">
+    <div className="min-h-screen flex flex-col bg-gradient-to-b from-blue-50 to-white">
       <Header />
       
       <main className="flex-1">
         {/* Hero Section */}
-        <section className="py-20 md:py-32 px-6 relative overflow-hidden">
-          <div className="max-w-5xl mx-auto text-center relative z-10">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6 }}
-              className="mb-6"
-            >
-              <span className="inline-flex items-center px-3 py-1 text-sm font-medium rounded-full bg-primary/10 text-primary mb-4">
-                <Box className="h-4 w-4 mr-2" />
-                Blockchain Powered
-              </span>
-            </motion.div>
+        <section className="py-12 md:py-20 px-6 relative">
+          <div className="max-w-7xl mx-auto flex flex-col-reverse md:flex-row md:items-center">
+            <div className="w-full md:w-1/2 space-y-6 pt-10 md:pt-0">
+              <h1 className="text-4xl md:text-5xl font-bold tracking-tight">
+                Secure E-Voting<br />
+                <span className="text-blue-500">Powered by Blockchain</span>
+              </h1>
+              
+              <p className="text-gray-600 max-w-xl">
+                Vote securely and transparently with our blockchain-based voting system. 
+                Every vote is encrypted, immutable, and verifiable.
+              </p>
+              
+              <div className="flex flex-col sm:flex-row space-y-3 sm:space-y-0 sm:space-x-4 pt-2">
+                <Link to="/admin-dashboard">
+                  <Button variant="default" size="lg" className="w-full sm:w-auto flex items-center gap-2">
+                    <UserIcon className="h-4 w-4" />
+                    Login as Admin
+                  </Button>
+                </Link>
+                <Link to="/voter-login">
+                  <Button variant="outline" size="lg" className="w-full sm:w-auto flex items-center gap-2">
+                    <VoteIcon className="h-4 w-4" />
+                    Login as Voter
+                  </Button>
+                </Link>
+              </div>
+            </div>
             
-            <motion.h1 
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.1 }}
-              className="text-4xl md:text-6xl font-bold tracking-tight mb-6"
-            >
-              Secure E-Voting System
-            </motion.h1>
-            
-            <motion.p 
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.2 }}
-              className="text-xl text-muted-foreground max-w-2xl mx-auto mb-10"
-            >
-              Vote securely and transparently with our blockchain-based voting system.
-              Every vote is encrypted, immutable, and verifiable.
-            </motion.p>
-            
-            <motion.div 
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 0.3 }}
-              className="flex flex-col sm:flex-row items-center justify-center gap-4"
-            >
-              <Link to="/admin-dashboard">
-                <Button size="lg" className="w-full sm:w-auto">
-                  Login as Admin
-                </Button>
-              </Link>
-              <Link to="/voter-login">
-                <Button size="lg" variant="outline" className="w-full sm:w-auto glass-effect text-foreground">
-                  Login as Voter
-                </Button>
-              </Link>
-            </motion.div>
-          </div>
-          
-          {/* Animated background elements */}
-          <div className="floating-shapes">
-            <div className="floating-shape"></div>
-            <div className="floating-shape"></div>
-            <div className="floating-shape"></div>
+            <div className="w-full md:w-1/2 flex justify-center">
+              <div className="bg-white rounded-xl shadow-lg p-6 w-full max-w-md">
+                <div className="grid grid-cols-2 gap-4">
+                  <Card className="bg-blue-50 p-4 rounded-lg flex flex-col items-center justify-center">
+                    <div className="text-blue-500 p-2 rounded-full bg-blue-100 mb-4">
+                      <UserIcon className="h-8 w-8" />
+                    </div>
+                    <h3 className="text-4xl font-bold text-center">{candidates.length}</h3>
+                    <p className="text-sm text-gray-600 text-center">Candidates</p>
+                  </Card>
+                  
+                  <Card className="bg-blue-50 p-4 rounded-lg flex flex-col items-center justify-center">
+                    <div className="text-blue-500 p-2 rounded-full bg-blue-100 mb-4">
+                      <VoteIcon className="h-8 w-8" />
+                    </div>
+                    <h3 className="text-4xl font-bold text-center">{votes.length}</h3>
+                    <p className="text-sm text-gray-600 text-center">Votes Cast</p>
+                  </Card>
+                </div>
+              </div>
+            </div>
           </div>
         </section>
         
         {/* Features Section */}
-        <section className="py-20 px-6 bg-white relative overflow-hidden">
-          <div className="max-w-6xl mx-auto relative z-10">
-            <div className="text-center mb-16">
-              <h2 className="text-3xl font-bold tracking-tight mb-4">Key Features</h2>
-              <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-                Our platform is built on cutting-edge blockchain technology, ensuring security, 
-                transparency, and trust in the electoral process.
-              </p>
-            </div>
-            
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-              {[
-                {
-                  icon: <ShieldCheckIcon className="h-8 w-8 text-primary" />,
-                  title: "Secure Voting",
-                  description: "Every vote is encrypted and stored securely on the blockchain."
-                },
-                {
-                  icon: <LockIcon className="h-8 w-8 text-primary" />,
-                  title: "Immutable Records",
-                  description: "Once cast, votes cannot be altered or tampered with."
-                },
-                {
-                  icon: <LineChart className="h-8 w-8 text-primary" />,
-                  title: "Real-time Results",
-                  description: "View election results as they happen with full transparency."
-                }
-              ].map((feature, index) => (
-                <motion.div
-                  key={index}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.5, delay: index * 0.1 }}
-                  viewport={{ once: true }}
-                  className="bg-card rounded-xl p-6 border border-border shadow-sm card-hover glass-effect"
-                >
-                  <div className="mb-4">{feature.icon}</div>
-                  <h3 className="text-xl font-semibold mb-2">{feature.title}</h3>
-                  <p className="text-muted-foreground">{feature.description}</p>
-                </motion.div>
-              ))}
+        <section className="py-12 px-6 bg-white">
+          <div className="max-w-7xl mx-auto">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <Card className="border p-6">
+                <CardContent className="p-0 space-y-4">
+                  <div className="text-blue-500 p-3 rounded-full bg-blue-100 inline-block">
+                    <ShieldCheckIcon className="h-6 w-6" />
+                  </div>
+                  <h3 className="text-xl font-bold">Secure Voting</h3>
+                  <p className="text-gray-600">Every vote is encrypted and stored securely on the blockchain.</p>
+                </CardContent>
+              </Card>
+              
+              <Card className="border p-6">
+                <CardContent className="p-0 space-y-4">
+                  <div className="text-blue-500 p-3 rounded-full bg-blue-100 inline-block">
+                    <LockIcon className="h-6 w-6" />
+                  </div>
+                  <h3 className="text-xl font-bold">Immutable Records</h3>
+                  <p className="text-gray-600">Once cast, votes cannot be altered or tampered with.</p>
+                </CardContent>
+              </Card>
+              
+              <Card className="border p-6">
+                <CardContent className="p-0 space-y-4">
+                  <div className="text-blue-500 p-3 rounded-full bg-blue-100 inline-block">
+                    <ListIcon className="h-6 w-6" />
+                  </div>
+                  <h3 className="text-xl font-bold">Real-time Results</h3>
+                  <p className="text-gray-600">View election results as they happen with full transparency.</p>
+                </CardContent>
+              </Card>
             </div>
           </div>
-          
-          {/* Subtle background gradient */}
-          <div className="absolute inset-0 bg-gradient-to-b from-transparent to-primary/5 z-0"></div>
         </section>
         
         {/* CTA Section */}

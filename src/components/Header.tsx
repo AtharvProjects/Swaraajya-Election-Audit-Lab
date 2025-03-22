@@ -1,6 +1,6 @@
 
 import { Link } from 'react-router-dom';
-import { Box, UserIcon, LogOutIcon } from 'lucide-react';
+import { Box } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { useLocation } from 'react-router-dom';
@@ -36,7 +36,6 @@ const Header = ({ isAdmin = false }: HeaderProps) => {
             className="flex items-center gap-2"
             onClick={handleLogout}
           >
-            <LogOutIcon className="h-4 w-4" />
             <span>Logout</span>
           </Button>
         )}
@@ -44,15 +43,13 @@ const Header = ({ isAdmin = false }: HeaderProps) => {
         {isHomePage && (
           <div className="flex items-center space-x-2">
             <Link to="/admin-dashboard">
-              <Button variant="ghost" className="flex items-center gap-2">
-                <UserIcon className="h-4 w-4" />
-                <span>Admin</span>
+              <Button variant="outline" className="text-primary font-medium">
+                Sign In
               </Button>
             </Link>
             <Link to="/voter-login">
-              <Button variant="default" className="flex items-center gap-2">
-                <UserIcon className="h-4 w-4" />
-                <span>Voter</span>
+              <Button variant="default" className="font-medium">
+                Sign Up
               </Button>
             </Link>
           </div>
