@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ShieldCheckIcon, LockIcon, ListIcon, UserIcon, VoteIcon } from 'lucide-react';
+import { ShieldCheckIcon, LockIcon, ListIcon, UserIcon, Box, Linkedin, Github, Twitter } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useVoting } from '@/context/VotingContext';
 import Header from '@/components/Header';
 import { Card, CardContent } from '@/components/ui/card';
+import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
+import VoteIcon from '@/components/icons/VoteIcon';
 
 const Index = () => {
   const [scrollY, setScrollY] = useState(0);
