@@ -21,10 +21,10 @@ const createMockClient = () => {
   // Create a chainable query builder that always returns empty results
   const createQueryBuilder = () => {
     const methods = {
-      select: () => createResponse([]),
-      insert: () => createResponse(null),
-      update: () => createResponse(null),
-      delete: () => createResponse(null),
+      select: () => methods,
+      insert: () => methods,
+      update: () => methods,
+      delete: () => methods,
       eq: () => methods,
       order: () => methods,
       single: () => createResponse(null),
