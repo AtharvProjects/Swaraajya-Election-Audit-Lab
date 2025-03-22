@@ -42,7 +42,7 @@ const Index = () => {
               </p>
               
               <div className="flex flex-col sm:flex-row space-y-3 sm:space-y-0 sm:space-x-4 pt-2">
-                <Link to="/admin-dashboard">
+                <Link to="/admin-login">
                   <Button variant="default" size="lg" className="w-full sm:w-auto flex items-center gap-2">
                     <UserIcon className="h-4 w-4" />
                     Login as Admin
@@ -128,7 +128,7 @@ const Index = () => {
               Join our secure platform and participate in elections with confidence.
             </p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-              <Link to="/admin-dashboard">
+              <Link to="/admin-login">
                 <Button size="lg" variant="secondary" className="w-full sm:w-auto">
                   Login as Admin
                 </Button>
