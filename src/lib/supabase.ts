@@ -117,89 +117,103 @@ const createMockClient = () => {
       }
     };
     
-    const methods = {
+    // Create a promise-based API for all methods
+    const createPromiseMethod = (callback: (...args: any[]) => any) => {
+      return (...args: any[]) => {
+        const result = callback(...args);
+        // Always return the builder for chaining
+        return builder;
+      };
+    };
+
+    // Create a promise for the final execution
+    const createExecutionPromise = () => {
+      return Promise.resolve(executeQuery());
+    };
+    
+    // The builder object with chainable methods
+    const builder = {
       // SELECT operations
-      select: (fields?: string) => {
+      select: createPromiseMethod((fields?: string) => {
         selectedFields = fields?.split(',').map(f => f.trim()) || null;
-        return methods;
-      },
-      order: (field: string, options?: { ascending?: boolean }) => {
+      }),
+      
+      order: createPromiseMethod((field: string, options?: { ascending?: boolean }) => {
         orderField = field;
         orderDirection = options?.ascending === false ? 'desc' : 'asc';
-        return methods;
-      },
-      limit: (count: number) => {
+      }),
+      
+      limit: createPromiseMethod((count: number) => {
         limitCount = count;
-        return methods;
-      },
+      }),
+      
       single: () => {
         limitCount = 1;
-        const result = executeQuery();
-        const singleResult = result.data ? 
-          Array.isArray(result.data) ? result.data[0] || null : result.data 
-          : null;
-        return { data: singleResult, error: result.error };
+        return createExecutionPromise().then(result => {
+          const singleResult = result.data ? 
+            Array.isArray(result.data) ? result.data[0] || null : result.data 
+            : null;
+          return { data: singleResult, error: result.error };
+        });
       },
       
       // Filter operations
-      eq: (field: string, value: any) => {
+      eq: createPromiseMethod((field: string, value: any) => {
         filters.push({ type: 'eq', field, value });
-        return methods;
-      },
-      // Add other filter methods as needed
+      }),
       
       // Mutation operations
-      insert: (data: any | any[]) => {
+      insert: createPromiseMethod((data: any | any[]) => {
         operation = 'insert';
         insertData = Array.isArray(data) ? data : [data];
-        return methods;
-      },
-      update: (data: any) => {
+      }),
+      
+      update: createPromiseMethod((data: any) => {
         operation = 'update';
         updateData = data;
-        return methods;
-      },
-      delete: () => {
+      }),
+      
+      delete: createPromiseMethod(() => {
         operation = 'delete';
-        return methods;
+      }),
+      
+      // Execute the query (thenable)
+      then: (resolve: any, reject?: any) => {
+        return createExecutionPromise().then(resolve, reject);
       },
       
-      // Execute the query
-      then: (callback: any) => {
-        Promise.resolve(executeQuery()).then(callback);
-        return methods;
+      // Allow awaiting directly
+      [Symbol.toStringTag]: 'Promise',
+      
+      // These methods make the object "thenable" and awaitable
+      catch: (reject: any) => {
+        return createExecutionPromise().catch(reject);
+      },
+      
+      finally: (onFinally: any) => {
+        return createExecutionPromise().finally(onFinally);
       }
     };
     
-    // Define data and error properties
-    Object.defineProperties(methods, {
-      data: { 
-        get: () => executeQuery().data 
-      },
-      error: { 
-        get: () => executeQuery().error 
-      }
-    });
-    
-    return methods;
+    return builder;
   };
   
   // Create the mock client with all necessary methods
   return {
     from: (table: string) => createQueryBuilder(table as keyof typeof mockDb),
     auth: {
-      signIn: () => ({ data: null, error: new Error('Supabase not configured') }),
-      signUp: () => ({ data: null, error: new Error('Supabase not configured') }),
-      signOut: () => ({ data: null, error: new Error('Supabase not configured') }),
-      getUser: () => ({ data: null, error: new Error('Supabase not configured') }),
+      signIn: () => Promise.resolve({ data: null, error: new Error('Supabase not configured') }),
+      signUp: () => Promise.resolve({ data: null, error: new Error('Supabase not configured') }),
+      signOut: () => Promise.resolve({ data: null, error: new Error('Supabase not configured') }),
+      getUser: () => Promise.resolve({ data: null, error: new Error('Supabase not configured') }),
       onAuthStateChange: () => ({ data: { subscription: { unsubscribe: () => {} } } }),
     },
     storage: {
       from: () => ({
-        upload: () => ({ data: null, error: new Error('Supabase not configured') }),
-        download: () => ({ data: null, error: new Error('Supabase not configured') }),
-        list: () => ({ data: [], error: new Error('Supabase not configured') }),
-        remove: () => ({ data: null, error: new Error('Supabase not configured') }),
+        upload: () => Promise.resolve({ data: null, error: new Error('Supabase not configured') }),
+        download: () => Promise.resolve({ data: null, error: new Error('Supabase not configured') }),
+        list: () => Promise.resolve({ data: [], error: new Error('Supabase not configured') }),
+        remove: () => Promise.resolve({ data: null, error: new Error('Supabase not configured') }),
         getPublicUrl: () => ({ data: { publicUrl: '' }, error: null }),
       }),
     },
