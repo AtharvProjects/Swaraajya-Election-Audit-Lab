@@ -3,7 +3,7 @@
 
 This guide will help you set up a local blockchain environment for BlockVote using Ganache and MetaMask.
 
-## 1. Install and Configure Ganache
+## Step 1: Install and Configure Ganache
 
 ### Download and Install Ganache
 - Visit [Ganache](https://trufflesuite.com/ganache/) and download the appropriate version for your OS
@@ -19,7 +19,7 @@ This guide will help you set up a local blockchain environment for BlockVote usi
 - Ganache will create 10 test accounts with 100 ETH each
 - These accounts will be used for development and testing
 
-## 2. Install and Configure MetaMask
+## Step 2: Install and Configure MetaMask
 
 ### Install MetaMask
 - Visit [MetaMask](https://metamask.io/) and add the extension to your browser
@@ -42,7 +42,7 @@ This guide will help you set up a local blockchain environment for BlockVote usi
 - Paste the private key from Ganache
 - Click "Import"
 
-## 3. Set Up the Smart Contract for Voting
+## Step 3: Set Up the Smart Contract for Voting
 
 ### Install Required Blockchain Development Tools
 ```sh
@@ -147,14 +147,8 @@ npx truffle compile
 npx truffle migrate --reset
 ```
 
-## 4. Integrate Web3.js into Your React Application
+## Step 4: Create a Blockchain Service for Your App
 
-### Install Web3.js and Ethers.js
-```sh
-npm install web3 ethers
-```
-
-### Create a Blockchain Service
 Create a file `src/services/blockchainService.ts`:
 
 ```typescript
@@ -275,5 +269,23 @@ class BlockchainService {
 export const blockchainService = new BlockchainService();
 export default blockchainService;
 ```
+
+## Step 5: Integrate Web3.js into Your React App
+
+Install Web3.js:
+
+```sh
+npm install web3 @truffle/contract
+```
+
+Add the following types to your project (in a file like `src/types/global.d.ts`):
+
+```typescript
+interface Window {
+  ethereum: any;
+}
+```
+
+Update your CastVote component to use the blockchain service.
 
 Your blockchain environment is now set up and integrated with your BlockVote application!

@@ -1,16 +1,40 @@
 
-# Supabase Database Setup
+# Supabase Database Setup (Free)
 
 This guide explains how to set up a free Supabase database for BlockVote.
 
-## 1. Create a Supabase Account
+## Step 1: Create a Supabase Account
 
 - Go to [Supabase](https://supabase.io/) and sign up for a free account
-- Create a new project and note down your project URL and anon key
+- Choose the free tier when creating your account
 
-## 2. Set Up Database Tables
+## Step 2: Create a New Project
 
-Create the following tables in your Supabase dashboard:
+- Click "New Project" in the Supabase dashboard
+- Enter a name for your project (e.g., "BlockVote")
+- Set a secure password for the database
+- Select the region closest to you
+- Click "Create New Project"
+
+## Step 3: Get Your API Keys
+
+- In your project dashboard, go to Settings > API
+- Note down your:
+  - Project URL
+  - anon/public key
+
+## Step 4: Set Up Environment Variables
+
+Create a `.env.local` file in the root of your BlockVote project with:
+
+```
+VITE_SUPABASE_URL=your_supabase_project_url
+VITE_SUPABASE_ANON_KEY=your_supabase_anon_key
+```
+
+## Step 5: Create Database Tables
+
+Go to the SQL Editor in your Supabase dashboard and run the following SQL commands:
 
 ### Users Table
 ```sql
@@ -56,30 +80,25 @@ CREATE TABLE votes (
   candidate_id UUID REFERENCES candidates(id),
   timestamp TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
   hash TEXT NOT NULL,
-  blockchain_tx_hash TEXT  -- New field to store blockchain transaction hash
+  blockchain_tx_hash TEXT  -- To store blockchain transaction hash
 );
 ```
 
-## 3. Set Up Authentication
+## Step 6: Set Up Authentication
 
 - In your Supabase dashboard, go to Authentication > Settings
 - Enable Email auth provider
-- Configure other settings as needed
+- Configure email templates if desired
+- Set your site URL to your local development URL (e.g., http://localhost:5173)
 
-## 4. Connect Your Project to Supabase
+## Step 7: Connect Your App to Supabase
 
-1. Create a `.env.local` file in the root of your project with:
-```
-VITE_SUPABASE_URL=your_supabase_project_url
-VITE_SUPABASE_ANON_KEY=your_supabase_anon_key
-```
-
-2. Install the Supabase client:
+1. Install the Supabase client in your project:
 ```sh
 npm install @supabase/supabase-js
 ```
 
-3. Create a Supabase client file at `src/lib/supabase.ts`:
+2. Create a Supabase client file at `src/lib/supabase.ts`:
 ```typescript
 import { createClient } from '@supabase/supabase-js';
 
@@ -89,4 +108,21 @@ const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string;
 export const supabase = createClient(supabaseUrl, supabaseAnonKey);
 ```
 
-Your Supabase database is now set up and connected to your BlockVote application!
+3. Import and use the Supabase client in your components:
+```typescript
+import { supabase } from '@/lib/supabase';
+
+// Example query
+const getUsers = async () => {
+  const { data, error } = await supabase.from('users').select('*');
+  
+  if (error) {
+    console.error('Error fetching users:', error);
+    return [];
+  }
+  
+  return data;
+};
+```
+
+Your Supabase database is now set up and ready to use with your BlockVote application!

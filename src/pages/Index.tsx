@@ -6,6 +6,7 @@ import FeaturesSection from '@/components/home/FeaturesSection';
 import CTASection from '@/components/home/CTASection';
 import FoundersSection from '@/components/home/FoundersSection';
 import Footer from '@/components/home/Footer';
+import BlockchainIntegrationSection from '@/components/home/BlockchainIntegrationSection';
 
 const Index = () => {
   const [scrollY, setScrollY] = useState(0);
@@ -25,6 +26,7 @@ const Index = () => {
       
       <main className="flex-1">
         <HeroSection />
+        <BlockchainIntegrationSection />
         <FeaturesSection />
         <CTASection />
         <FoundersSection />
