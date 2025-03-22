@@ -1,3 +1,4 @@
+
 import { createContext, useContext, useState, ReactNode, useEffect } from 'react';
 import { toast } from 'sonner';
 import { 
@@ -7,6 +8,7 @@ import {
   castVoteInDb, fetchVotes
 } from '@/services/databaseService';
 import { Party as DbParty, Candidate as DbCandidate, Voter as DbVoter, Vote as DbVote } from '@/lib/supabase';
+import { showToast } from '@/utils/toastUtils';
 
 // Client-side types for our application
 interface Party {
@@ -131,7 +133,7 @@ export const VotingProvider = ({ children }: { children: ReactNode }) => {
       setVotes(votesData.map(mapDbVoteToClient));
     } catch (error) {
       console.error('Error loading data:', error);
-      toast.error('Failed to load data from database');
+      showToast.error('Failed to load data from database', 'Please make sure you have set up Supabase correctly');
     } finally {
       setLoading(false);
     }
@@ -149,7 +151,7 @@ export const VotingProvider = ({ children }: { children: ReactNode }) => {
       setParties(prev => [...prev, newParty]);
     } catch (error) {
       console.error('Error adding party:', error);
-      toast.error('Failed to add party');
+      showToast.error('Failed to add party', 'Database operation failed');
       throw error;
     }
   };
@@ -165,7 +167,7 @@ export const VotingProvider = ({ children }: { children: ReactNode }) => {
       setParties(prev => prev.map(p => p.id === updatedParty.id ? updatedParty : p));
     } catch (error) {
       console.error('Error updating party:', error);
-      toast.error('Failed to update party');
+      showToast.error('Failed to update party', 'Database operation failed');
       throw error;
     }
   };
@@ -176,7 +178,7 @@ export const VotingProvider = ({ children }: { children: ReactNode }) => {
       setParties(prev => prev.filter(p => p.id !== id));
     } catch (error) {
       console.error('Error deleting party:', error);
-      toast.error('Failed to delete party');
+      showToast.error('Failed to delete party', 'Database operation failed');
       throw error;
     }
   };
@@ -189,7 +191,7 @@ export const VotingProvider = ({ children }: { children: ReactNode }) => {
       setCandidates(prev => [...prev, newCandidate]);
     } catch (error) {
       console.error('Error adding candidate:', error);
-      toast.error('Failed to add candidate');
+      showToast.error('Failed to add candidate', 'Database operation failed');
       throw error;
     }
   };
@@ -206,7 +208,7 @@ export const VotingProvider = ({ children }: { children: ReactNode }) => {
       setCandidates(prev => prev.map(c => c.id === updatedCandidate.id ? updatedCandidate : c));
     } catch (error) {
       console.error('Error updating candidate:', error);
-      toast.error('Failed to update candidate');
+      showToast.error('Failed to update candidate', 'Database operation failed');
       throw error;
     }
   };
@@ -217,7 +219,7 @@ export const VotingProvider = ({ children }: { children: ReactNode }) => {
       setCandidates(prev => prev.filter(c => c.id !== id));
     } catch (error) {
       console.error('Error deleting candidate:', error);
-      toast.error('Failed to delete candidate');
+      showToast.error('Failed to delete candidate', 'Database operation failed');
       throw error;
     }
   };
@@ -230,7 +232,7 @@ export const VotingProvider = ({ children }: { children: ReactNode }) => {
       setVoters(prev => [...prev, newVoter]);
     } catch (error) {
       console.error('Error adding voter:', error);
-      toast.error('Failed to add voter');
+      showToast.error('Failed to add voter', 'Database operation failed');
       throw error;
     }
   };
@@ -248,7 +250,7 @@ export const VotingProvider = ({ children }: { children: ReactNode }) => {
       setVoters(prev => prev.map(v => v.id === updatedVoter.id ? updatedVoter : v));
     } catch (error) {
       console.error('Error updating voter:', error);
-      toast.error('Failed to update voter');
+      showToast.error('Failed to update voter', 'Database operation failed');
       throw error;
     }
   };
@@ -259,7 +261,7 @@ export const VotingProvider = ({ children }: { children: ReactNode }) => {
       setVoters(prev => prev.filter(v => v.id !== id));
     } catch (error) {
       console.error('Error deleting voter:', error);
-      toast.error('Failed to delete voter');
+      showToast.error('Failed to delete voter', 'Database operation failed');
       throw error;
     }
   };
@@ -280,7 +282,7 @@ export const VotingProvider = ({ children }: { children: ReactNode }) => {
       ));
     } catch (error) {
       console.error('Error casting vote:', error);
-      toast.error('Failed to cast vote');
+      showToast.error('Failed to cast vote', 'Database operation failed');
       throw error;
     }
   };

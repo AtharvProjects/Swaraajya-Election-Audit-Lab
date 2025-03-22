@@ -18,5 +18,11 @@ export const showToast = {
     return toast.info(title, {
       description
     });
+  },
+  
+  warning: (title: string, description?: string) => {
+    return toast.warning(title, {
+      description
+    });
   }
 };

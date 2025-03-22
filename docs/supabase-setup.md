@@ -32,7 +32,11 @@ VITE_SUPABASE_URL=your_supabase_project_url
 VITE_SUPABASE_ANON_KEY=your_supabase_anon_key
 ```
 
-**Important:** After creating the .env file, restart your development server for the changes to take effect.
+**IMPORTANT:** 
+- Replace `your_supabase_project_url` with the actual URL from your Supabase dashboard
+- Replace `your_supabase_anon_key` with the actual anon key from your Supabase dashboard
+- After creating the .env file, restart your development server for the changes to take effect
+- Do not use placeholder values like "example-anon-key" as they will cause connection failures
 
 ## Step 5: Create Database Tables
 
@@ -117,24 +121,27 @@ CREATE POLICY "Public insert to votes" ON votes FOR INSERT WITH CHECK (true);
 
 After setting up the tables and policies, refresh your application and check the browser console to ensure:
 
-1. The Supabase client is initialized correctly
-2. There are no API errors when accessing the database
+1. The Supabase client is initialized correctly - you should see a log message "Supabase client initialized with URL:" followed by your actual URL, not a placeholder
+2. Data is being fetched from the database without errors
 
 ## Step 8: Troubleshooting
 
 If you encounter connection errors:
 
-- Ensure your environment variables are correctly set in the `.env` file
-- Check that your Supabase project is active and not in maintenance mode
+- Double-check that your environment variables in `.env` match exactly with the values from your Supabase dashboard
+- Ensure there are no trailing spaces or extra characters in your URL or anon key
+- Make sure your Supabase project is active and not in maintenance mode
 - Verify that your tables are created correctly with the proper column names
 - Check that RLS policies are correctly set up for each table
 - Inspect the browser's developer console for specific error messages
 
 For "Failed to fetch" errors:
 
-- Make sure your Supabase URL is correct (should start with https://)
-- Verify your anon key is copied correctly
+- This usually means your Supabase URL or anon key is incorrect
+- Check that your Supabase URL starts with https:// and is the correct URL for your project
+- Verify your anon key is copied correctly from the Supabase dashboard
 - Ensure your Supabase instance is active and running
+- Check if your network allows connections to the Supabase server
 
 ## Step 9: Add Sample Data
 

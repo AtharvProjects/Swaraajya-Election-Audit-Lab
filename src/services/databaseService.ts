@@ -1,5 +1,6 @@
 
 import { supabase, Party, Candidate, Voter, Vote } from '@/lib/supabase';
+import { showToast } from '@/utils/toastUtils';
 
 // Party services
 export const fetchParties = async (): Promise<Party[]> => {
