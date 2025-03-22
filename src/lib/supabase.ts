@@ -117,39 +117,33 @@ const createMockClient = () => {
       }
     };
     
-    // Create a promise-based API for all methods
-    const createPromiseMethod = (callback: (...args: any[]) => any) => {
+    // Create a proper Promise-based API for all methods
+    const createChainableMethod = (fn: (...args: any[]) => any) => {
       return (...args: any[]) => {
-        const result = callback(...args);
-        // Always return the builder for chaining
+        fn(...args);
         return builder;
       };
     };
 
-    // Create a promise for the final execution
-    const createExecutionPromise = () => {
-      return Promise.resolve(executeQuery());
-    };
-    
     // The builder object with chainable methods
     const builder = {
       // SELECT operations
-      select: createPromiseMethod((fields?: string) => {
+      select: createChainableMethod((fields?: string) => {
         selectedFields = fields?.split(',').map(f => f.trim()) || null;
       }),
       
-      order: createPromiseMethod((field: string, options?: { ascending?: boolean }) => {
+      order: createChainableMethod((field: string, options?: { ascending?: boolean }) => {
         orderField = field;
         orderDirection = options?.ascending === false ? 'desc' : 'asc';
       }),
       
-      limit: createPromiseMethod((count: number) => {
+      limit: createChainableMethod((count: number) => {
         limitCount = count;
       }),
       
       single: () => {
         limitCount = 1;
-        return createExecutionPromise().then(result => {
+        return Promise.resolve(executeQuery()).then(result => {
           const singleResult = result.data ? 
             Array.isArray(result.data) ? result.data[0] || null : result.data 
             : null;
@@ -158,40 +152,28 @@ const createMockClient = () => {
       },
       
       // Filter operations
-      eq: createPromiseMethod((field: string, value: any) => {
+      eq: createChainableMethod((field: string, value: any) => {
         filters.push({ type: 'eq', field, value });
       }),
       
       // Mutation operations
-      insert: createPromiseMethod((data: any | any[]) => {
+      insert: createChainableMethod((data: any | any[]) => {
         operation = 'insert';
         insertData = Array.isArray(data) ? data : [data];
       }),
       
-      update: createPromiseMethod((data: any) => {
+      update: createChainableMethod((data: any) => {
         operation = 'update';
         updateData = data;
       }),
       
-      delete: createPromiseMethod(() => {
+      delete: createChainableMethod(() => {
         operation = 'delete';
       }),
       
-      // Execute the query (thenable)
-      then: (resolve: any, reject?: any) => {
-        return createExecutionPromise().then(resolve, reject);
-      },
-      
-      // Allow awaiting directly
-      [Symbol.toStringTag]: 'Promise',
-      
-      // These methods make the object "thenable" and awaitable
-      catch: (reject: any) => {
-        return createExecutionPromise().catch(reject);
-      },
-      
-      finally: (onFinally: any) => {
-        return createExecutionPromise().finally(onFinally);
+      // Execute the query and return a real Promise
+      then: (onFulfilled?: any, onRejected?: any) => {
+        return Promise.resolve(executeQuery()).then(onFulfilled, onRejected);
       }
     };
     
