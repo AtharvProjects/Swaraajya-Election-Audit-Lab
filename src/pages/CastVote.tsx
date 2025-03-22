@@ -1,6 +1,6 @@
 
 import { useState, useEffect } from 'react';
-import { VoteIcon, ShieldCheckIcon, InfoIcon } from 'lucide-react';
+import { VoteIcon, ShieldCheckIcon, InfoIcon, Server, Lock } from 'lucide-react';
 import Header from '@/components/Header';
 import Sidebar from '@/components/Sidebar';
 import { useVoting } from '@/context/VotingContext';
@@ -33,6 +33,12 @@ const CastVote = () => {
   const [selectedCandidate, setSelectedCandidate] = useState<string | null>(null);
   const [isVoteCast, setIsVoteCast] = useState(false);
   const [confirmDialogOpen, setConfirmDialogOpen] = useState(false);
+  const [isConnectingWallet, setIsConnectingWallet] = useState(false);
+  const [walletConnected, setWalletConnected] = useState(false);
+  const [walletAddress, setWalletAddress] = useState<string | null>(null);
+  
+  // Mock blockchain transaction hash
+  const [transactionHash, setTransactionHash] = useState<string | null>(null);
   
   // In a real app, you would fetch the current voter's info
   const currentVoter = {
@@ -46,18 +52,64 @@ const CastVote = () => {
     setIsVoteCast(currentVoter.hasVoted);
   }, [currentVoter.hasVoted]);
   
-  const handleVote = () => {
+  // Simulate connecting to MetaMask
+  const connectWallet = async () => {
+    setIsConnectingWallet(true);
+    
+    try {
+      // Simulating wallet connection - in a real app, you would use ethers.js or web3.js
+      await new Promise(resolve => setTimeout(resolve, 1500));
+      
+      const mockAddress = "0x" + Math.random().toString(16).slice(2, 12) + "...";
+      setWalletAddress(mockAddress);
+      setWalletConnected(true);
+      
+      toast.success("Wallet connected successfully!", {
+        description: `Connected to address ${mockAddress}`,
+      });
+    } catch (error) {
+      toast.error("Failed to connect wallet", {
+        description: "Please make sure MetaMask is installed and unlocked.",
+      });
+    } finally {
+      setIsConnectingWallet(false);
+    }
+  };
+  
+  const handleVote = async () => {
     if (selectedCandidate) {
+      if (!walletConnected) {
+        toast.error("Please connect your wallet first", {
+          description: "A blockchain wallet is required to cast your vote.",
+        });
+        return;
+      }
+      
+      // Show loading toast for blockchain transaction
+      toast.loading('Initiating blockchain transaction...', {
+        duration: 2000,
+      });
+      
+      // Simulate blockchain transaction delay
+      await new Promise(resolve => setTimeout(resolve, 2000));
+      
+      // Cast vote in app state
       castVote(currentVoter.id, selectedCandidate);
       setIsVoteCast(true);
       setConfirmDialogOpen(false);
       
-      // Show success message
+      // Generate mock transaction hash
+      const mockTxHash = "0x" + Array.from({length: 40}, () => 
+        Math.floor(Math.random() * 16).toString(16)
+      ).join('');
+      setTransactionHash(mockTxHash);
+      
+      // Show success messages
       toast.success('Your vote has been cast successfully!', {
         description: 'Thank you for participating in the election.',
       });
       
-      // Simulate a blockchain transaction waiting period
+      // Simulate a blockchain transaction confirmation
       toast.loading('Recording vote on blockchain...', {
         duration: 3000,
         onAutoClose: () => {
@@ -70,13 +122,42 @@ const CastVote = () => {
   };
   
   return (
-    <div className="flex h-screen bg-background">
+    <div className="flex h-screen bg-background overflow-hidden">
       <Sidebar isAdmin={false} />
       
-      <div className="flex-1 flex flex-col overflow-hidden">
+      <div className="flex-1 flex flex-col overflow-hidden blockchain-bg">
         <Header />
         
-        <main className="flex-1 overflow-y-auto p-6 animate-fade-in">
+        {/* Blockchain visual elements */}
+        <div className="blockchain-grid"></div>
+        <div className="node-network">
+          {[...Array(15)].map((_, i) => (
+            <div 
+              key={i} 
+              className="node"
+              style={{
+                top: `${Math.random() * 100}%`,
+                left: `${Math.random() * 100}%`,
+                animationDelay: `${Math.random() * 5}s`,
+              }}
+            ></div>
+          ))}
+          {[...Array(10)].map((_, i) => (
+            <div 
+              key={i} 
+              className="node-line"
+              style={{
+                top: `${Math.random() * 100}%`,
+                left: `${Math.random() * 100}%`,
+                width: `${Math.random() * 200 + 50}px`,
+                transform: `rotate(${Math.random() * 360}deg)`,
+                animationDelay: `${Math.random() * 5}s`,
+              }}
+            ></div>
+          ))}
+        </div>
+        
+        <main className="flex-1 overflow-y-auto p-6 animate-fade-in relative z-10">
           <div className="max-w-5xl mx-auto">
             <div className="flex items-center justify-between mb-8">
               <div>
@@ -86,11 +167,38 @@ const CastVote = () => {
                 </h1>
                 <p className="text-muted-foreground">Select a candidate to vote for</p>
               </div>
+              
+              {/* Wallet Connection Button */}
+              {!walletConnected ? (
+                <Button 
+                  variant="outline" 
+                  className="glass-effect px-4 py-2 flex items-center gap-2"
+                  onClick={connectWallet}
+                  disabled={isConnectingWallet}
+                >
+                  {isConnectingWallet ? (
+                    <>
+                      <div className="h-4 w-4 border-2 border-current border-t-transparent rounded-full animate-spin mr-2"></div>
+                      Connecting...
+                    </>
+                  ) : (
+                    <>
+                      <Server className="h-4 w-4" />
+                      Connect Wallet
+                    </>
+                  )}
+                </Button>
+              ) : (
+                <div className="flex items-center gap-2 bg-green-50 text-green-700 px-3 py-1.5 rounded-full border border-green-200">
+                  <div className="h-2 w-2 bg-green-500 rounded-full animate-pulse"></div>
+                  <span className="text-sm font-medium">{walletAddress}</span>
+                </div>
+              )}
             </div>
             
             {/* Voting Status Card */}
             {isVoteCast ? (
-              <Card className="mb-8 border-2 border-primary/50 animate-fade-in bg-emerald-50">
+              <Card className="mb-8 border-2 border-primary/50 animate-fade-in bg-emerald-50 glass-effect">
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2 text-emerald-600">
                     <ShieldCheckIcon className="h-5 w-5" />
@@ -105,16 +213,40 @@ const CastVote = () => {
                     Thank you for participating in the election. Your vote is now immutable and verifiable
                     while maintaining your anonymity.
                   </p>
+                  
+                  {/* Blockchain transaction details */}
+                  <div className="mt-4 p-3 bg-emerald-100/50 rounded-lg text-sm">
+                    <div className="flex items-center gap-2 mb-2">
+                      <Lock className="h-4 w-4 text-emerald-700" />
+                      <span className="font-medium text-emerald-800">Blockchain Verification</span>
+                    </div>
+                    <div className="flex flex-col gap-1 text-xs">
+                      <div className="flex justify-between">
+                        <span className="text-emerald-700">Network:</span>
+                        <span className="font-mono text-emerald-900">Ethereum (Ganache)</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-emerald-700">Block:</span>
+                        <span className="font-mono text-emerald-900">#12345678</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-emerald-700">Gas Used:</span>
+                        <span className="font-mono text-emerald-900">54,321 wei</span>
+                      </div>
+                    </div>
+                  </div>
                 </CardContent>
                 <CardFooter className="bg-emerald-100/50 text-xs text-emerald-700 rounded-b-lg p-3">
-                  <div className="flex items-center gap-1">
-                    <InfoIcon className="h-3 w-3" />
-                    <span>Blockchain Transaction ID: 0x7f9e8d7c6b5a4e3d2c1b0a9f8e7d6c5b4a3f2e1d</span>
+                  <div className="flex items-center gap-1 w-full overflow-hidden">
+                    <InfoIcon className="h-3 w-3 flex-shrink-0" />
+                    <span className="whitespace-nowrap overflow-hidden text-ellipsis">
+                      Transaction ID: {transactionHash || "0x7f9e8d7c6b5a4e3d2c1b0a9f8e7d6c5b4a3f2e1d"}
+                    </span>
                   </div>
                 </CardFooter>
               </Card>
             ) : (
-              <Card className="mb-8 border border-amber-200 animate-fade-in bg-amber-50">
+              <Card className="mb-8 border border-amber-200 animate-fade-in bg-amber-50 glass-effect">
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2 text-amber-600">
                     <InfoIcon className="h-5 w-5" />
@@ -125,15 +257,15 @@ const CastVote = () => {
                   <ul className="space-y-2 text-sm">
                     <li className="flex items-center gap-2">
                       <div className="w-5 h-5 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center text-xs">1</div>
-                      <span>Review the candidates listed below.</span>
+                      <span>Connect your MetaMask wallet to enable secure blockchain voting.</span>
                     </li>
                     <li className="flex items-center gap-2">
                       <div className="w-5 h-5 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center text-xs">2</div>
-                      <span>Select the candidate you wish to vote for.</span>
+                      <span>Review the candidates listed below and make your selection.</span>
                     </li>
                     <li className="flex items-center gap-2">
                       <div className="w-5 h-5 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center text-xs">3</div>
-                      <span>Confirm your selection - you cannot change your vote once cast.</span>
+                      <span>Confirm your vote - after blockchain confirmation, your vote cannot be changed.</span>
                     </li>
                   </ul>
                 </CardContent>
@@ -148,7 +280,7 @@ const CastVote = () => {
                 return (
                   <Card 
                     key={candidate.id}
-                    className={`animate-fade-in overflow-hidden transition-all duration-300 hover:shadow-md ${
+                    className={`animate-fade-in overflow-hidden transition-all duration-300 hover:shadow-md card-hover ${
                       selectedCandidate === candidate.id 
                         ? 'ring-2 ring-primary shadow-md' 
                         : ''
@@ -186,23 +318,36 @@ const CastVote = () => {
                       {selectedCandidate === candidate.id && !isVoteCast && (
                         <AlertDialog open={confirmDialogOpen} onOpenChange={setConfirmDialogOpen}>
                           <AlertDialogTrigger asChild>
-                            <Button className="w-full">Vote for this candidate</Button>
+                            <Button className="w-full bg-gradient-to-r from-primary to-primary/80 hover:from-primary/90 hover:to-primary/70">
+                              Vote for this candidate
+                            </Button>
                           </AlertDialogTrigger>
-                          <AlertDialogContent>
+                          <AlertDialogContent className="glass-effect border border-primary/20">
                             <AlertDialogHeader>
                               <AlertDialogTitle>Confirm Your Vote</AlertDialogTitle>
                               <AlertDialogDescription>
                                 You are about to cast your vote for <strong>{candidate.name}</strong>{" "}
-                                from {party?.name}. This action cannot be undone.
+                                from {party?.name}. This action will be recorded on the blockchain and cannot be undone.
                               </AlertDialogDescription>
                             </AlertDialogHeader>
+                            <div className="p-4 bg-secondary/20 rounded-lg my-2 text-sm">
+                              <div className="flex justify-between mb-2">
+                                <span>Network Fee:</span>
+                                <span className="font-mono">~0.001 ETH</span>
+                              </div>
+                              <div className="flex justify-between">
+                                <span>Estimated Confirmation:</span>
+                                <span className="font-mono">~15 seconds</span>
+                              </div>
+                            </div>
                             <AlertDialogFooter>
                               <AlertDialogCancel>Cancel</AlertDialogCancel>
                               <AlertDialogAction
                                 onClick={handleVote}
                                 className="bg-primary text-primary-foreground hover:bg-primary/90"
+                                disabled={!walletConnected}
                               >
-                                Confirm Vote
+                                {!walletConnected ? 'Connect Wallet First' : 'Confirm Vote'}
                               </AlertDialogAction>
                             </AlertDialogFooter>
                           </AlertDialogContent>
