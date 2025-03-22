@@ -2,14 +2,13 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Shield } from 'lucide-react';
-import { useToast } from '@/hooks/use-toast';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import PhoneForm, { PhoneFormData } from './PhoneForm';
 import OtpForm, { OtpFormData } from './OtpForm';
+import { showToast } from '@/utils/toastUtils';
 
 const AdminLoginCard: React.FC = () => {
   const navigate = useNavigate();
-  const { toast } = useToast();
   const [step, setStep] = useState<'phone' | 'otp'>('phone');
   const [phoneNumber, setPhoneNumber] = useState('');
 
@@ -17,10 +16,10 @@ const AdminLoginCard: React.FC = () => {
     // In a real app, this would call an API to send the OTP
     console.log('Sending OTP to:', data.phone);
     setPhoneNumber(data.phone);
-    toast({
-      title: "OTP Sent",
-      description: `A verification code has been sent to ${data.phone}`,
-    });
+    showToast.success(
+      "OTP Sent",
+      `A verification code has been sent to ${data.phone}`
+    );
     setStep('otp');
   };
 
@@ -31,21 +30,20 @@ const AdminLoginCard: React.FC = () => {
     // Simulating validation - in a real app this would check against a server
     // For testing purposes, the valid OTP is 123456
     if (data.otp === '123456') {
-      toast({
-        title: "Success",
-        description: "Authentication successful. Redirecting to dashboard.",
-      });
+      showToast.success(
+        "Success",
+        "Authentication successful. Redirecting to dashboard."
+      );
       
       // Add a delay before redirecting to allow the toast to be seen
       setTimeout(() => {
         navigate('/admin-dashboard');
       }, 1500);
     } else {
-      toast({
-        title: "Invalid OTP",
-        description: "The verification code you entered is incorrect. Please try again.",
-        variant: "destructive",
-      });
+      showToast.error(
+        "Invalid OTP",
+        "The verification code you entered is incorrect. Please try again."
+      );
     }
   };
 
