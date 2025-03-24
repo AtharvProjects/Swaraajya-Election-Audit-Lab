@@ -1,6 +1,6 @@
 
 import { useState } from 'react';
-import { BarChart3Icon, FlagIcon, UsersIcon, UserIcon, VoteIcon, PlayIcon, StopIcon } from 'lucide-react';
+import { BarChart3Icon, FlagIcon, UsersIcon, UserIcon, VoteIcon, PlayIcon, SquareIcon } from 'lucide-react';
 import Header from '@/components/Header';
 import Sidebar from '@/components/Sidebar';
 import DashboardCard from '@/components/DashboardCard';
@@ -72,7 +72,7 @@ const AdminDashboard = () => {
                     onClick={stopElection}
                     className="flex items-center gap-2"
                   >
-                    <StopIcon className="h-4 w-4" />
+                    <SquareIcon className="h-4 w-4" />
                     Stop Election
                   </Button>
                 ) : (
@@ -100,7 +100,7 @@ const AdminDashboard = () => {
                   </>
                 ) : (
                   <>
-                    <StopIcon className="h-4 w-4" />
+                    <SquareIcon className="h-4 w-4" />
                     <span>Election is not started</span>
                   </>
                 )}
