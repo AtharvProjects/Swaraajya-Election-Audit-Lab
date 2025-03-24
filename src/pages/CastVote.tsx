@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from 'react';
 import { VoteIcon, ShieldCheckIcon, InfoIcon, Server, Lock } from 'lucide-react';
 import Header from '@/components/Header';
@@ -124,8 +125,9 @@ const CastVote = () => {
         return;
       }
       
-      const loadingToast = toast.loading('Initiating blockchain transaction...', {
-        duration: 5000,
+      // Store the toast ID so we can dismiss it later
+      const toastId = toast.loading('Initiating blockchain transaction...', {
+        duration: Infinity, // Set to Infinity so it doesn't auto-dismiss
       });
       
       try {
@@ -136,6 +138,9 @@ const CastVote = () => {
           setIsVoteCast(true);
           setConfirmDialogOpen(false);
           setTransactionHash(txHash);
+          
+          // Dismiss the loading toast
+          toast.dismiss(toastId);
           
           toast.success('Your vote has been cast successfully!', {
             description: 'Thank you for participating in the election.',
@@ -149,6 +154,9 @@ const CastVote = () => {
         console.error('Blockchain voting error:', error);
         const errorMessage = error instanceof Error ? error.message : "Unknown error";
         setBlockchainError(errorMessage);
+        
+        // Dismiss the loading toast
+        toast.dismiss(toastId);
         
         toast.error('Failed to cast vote on blockchain', {
           description: errorMessage || 'Please try again or contact support.',
