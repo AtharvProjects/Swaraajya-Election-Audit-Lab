@@ -10,6 +10,9 @@ export interface VotingContextType {
   voters: Voter[];
   votes: Vote[];
   loading: boolean;
+  isElectionStarted: boolean;
+  startElection: () => void;
+  stopElection: () => void;
   addParty: (party: Omit<Party, 'id'>) => Promise<void>;
   updateParty: (party: Party) => Promise<void>;
   deleteParty: (id: string) => Promise<void>;

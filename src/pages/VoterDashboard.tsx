@@ -1,7 +1,7 @@
 
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { VoteIcon, InfoIcon, UsersIcon, FlagIcon, BarChart3Icon } from 'lucide-react';
+import { VoteIcon, InfoIcon, UsersIcon, FlagIcon, BarChart3Icon, AlertTriangleIcon } from 'lucide-react';
 import Header from '@/components/Header';
 import Sidebar from '@/components/Sidebar';
 import DashboardCard from '@/components/DashboardCard';
@@ -17,7 +17,7 @@ import {
 } from "@/components/ui/card";
 
 const VoterDashboard = () => {
-  const { parties, candidates, votes, voters } = useVoting();
+  const { parties, candidates, votes, voters, isElectionStarted } = useVoting();
   
   // In a real app, you would fetch the current user/voter info
   const [currentVoter, setCurrentVoter] = useState({
@@ -44,131 +44,146 @@ const VoterDashboard = () => {
       <Sidebar isAdmin={false} />
       
       <div className="flex-1 flex flex-col overflow-hidden">
-        <Header />
+        <Header isAdmin={false} />
         
         <main className="flex-1 overflow-y-auto p-6 animate-fade-in">
           <div className="max-w-7xl mx-auto">
-            <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-8">
-              <div>
-                <h1 className="text-3xl font-bold">Welcome, {currentVoter.name}</h1>
-                <p className="text-muted-foreground">Your voting dashboard</p>
-              </div>
-              
-              <Link to="/cast-vote" className="mt-4 md:mt-0">
-                <Button size="lg" className="flex items-center gap-2">
-                  <VoteIcon className="h-5 w-5" />
-                  {currentVoter.hasVoted ? "View Your Vote" : "Cast Your Vote"}
-                </Button>
-              </Link>
-            </div>
+            <h1 className="text-3xl font-bold mb-8">Voter Dashboard</h1>
             
-            {/* Status Card */}
-            <Card className="mb-8 border-2 border-primary/50 animate-fade-in">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <InfoIcon className="h-5 w-5 text-primary" />
-                  Voting Status
-                </CardTitle>
-                <CardDescription>
-                  Your current voting status and information.
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="space-y-1">
-                    <p className="text-sm text-muted-foreground">Status</p>
-                    <p className="font-medium flex items-center gap-2">
-                      {currentVoter.hasVoted ? (
-                        <>
-                          <span className="inline-block w-2 h-2 rounded-full bg-green-500"></span>
-                          Vote Cast
-                        </>
-                      ) : (
-                        <>
-                          <span className="inline-block w-2 h-2 rounded-full bg-amber-500"></span>
-                          Not Voted Yet
-                        </>
-                      )}
-                    </p>
-                  </div>
-                  <div className="space-y-1">
-                    <p className="text-sm text-muted-foreground">Voter ID</p>
-                    <p className="font-medium">{currentVoter.id}</p>
-                  </div>
+            {/* Election status alert */}
+            {!isElectionStarted && (
+              <div className="mb-8 bg-amber-50 border border-amber-200 rounded-lg p-4 flex items-start gap-3">
+                <AlertTriangleIcon className="h-5 w-5 text-amber-500 mt-0.5" />
+                <div>
+                  <h3 className="font-medium text-amber-800">Election Not Started</h3>
+                  <p className="text-amber-700 text-sm">
+                    The election has not started yet. Please wait for the administrator to start the election before casting your vote.
+                  </p>
                 </div>
-              </CardContent>
-              <CardFooter>
-                <p className="text-xs text-muted-foreground">
-                  All votes are securely stored on the blockchain and cannot be altered.
-                </p>
-              </CardFooter>
-            </Card>
+              </div>
+            )}
             
             {/* Stats Cards */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
               <DashboardCard 
-                title="Total Candidates" 
-                value={candidates.length}
-                icon={<UsersIcon className="h-5 w-5" />}
-                className="animate-fade-in delay-100"
-                valueClassName="text-emerald-500"
-              />
-              <DashboardCard 
                 title="Total Parties" 
-                value={parties.length}
+                value={parties.length} 
                 icon={<FlagIcon className="h-5 w-5" />}
-                className="animate-fade-in delay-150"
+                className="animate-fade-in"
                 valueClassName="text-blue-500"
               />
               <DashboardCard 
+                title="Total Candidates" 
+                value={candidates.length} 
+                icon={<UsersIcon className="h-5 w-5" />}
+                className="animate-fade-in delay-75"
+                valueClassName="text-emerald-500"
+              />
+              <DashboardCard 
                 title="Total Votes Cast" 
-                value={votes.length}
-                icon={<BarChart3Icon className="h-5 w-5" />}
-                className="animate-fade-in delay-200"
+                value={votes.length} 
+                icon={<VoteIcon className="h-5 w-5" />}
+                className="animate-fade-in delay-150"
                 valueClassName="text-amber-500"
               />
             </div>
             
-            {/* Election Info */}
-            <Card className="animate-fade-in delay-300">
+            {/* Voting Card */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+              <Card className="animate-fade-in delay-200">
+                <CardHeader>
+                  <CardTitle className="flex items-center">
+                    <VoteIcon className="h-5 w-5 mr-2 text-primary" />
+                    Your Vote
+                  </CardTitle>
+                  <CardDescription>
+                    Cast your vote for the candidate of your choice
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  {currentVoter.hasVoted ? (
+                    <div className="bg-green-50 text-green-700 rounded-lg p-4 flex items-start gap-3">
+                      <div className="bg-green-100 rounded-full p-1">
+                        <VoteIcon className="h-4 w-4 text-green-600" />
+                      </div>
+                      <div>
+                        <h3 className="font-medium text-green-800">Vote Cast Successfully</h3>
+                        <p className="text-sm">
+                          You have already cast your vote in this election.
+                        </p>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="text-center py-4">
+                      <p className="mb-4">
+                        {isElectionStarted ? 
+                          "You haven't cast your vote yet. Click the button below to vote." : 
+                          "The election has not started yet. Please check back later."}
+                      </p>
+                      
+                      <Button 
+                        asChild
+                        disabled={!isElectionStarted}
+                        className="w-full sm:w-auto"
+                      >
+                        <Link to="/cast-vote">
+                          <VoteIcon className="h-4 w-4 mr-2" />
+                          Cast Your Vote
+                        </Link>
+                      </Button>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+              
+              <Card className="animate-fade-in delay-300">
+                <CardHeader>
+                  <CardTitle className="flex items-center">
+                    <BarChart3Icon className="h-5 w-5 mr-2 text-primary" />
+                    Election Results
+                  </CardTitle>
+                  <CardDescription>
+                    View the current standings of the election
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="text-center py-4">
+                    <p className="mb-4">
+                      Check the latest results and statistics of the ongoing election.
+                    </p>
+                    
+                    <Button asChild variant="outline" className="w-full sm:w-auto">
+                      <Link to="/results">
+                        <BarChart3Icon className="h-4 w-4 mr-2" />
+                        View Results
+                      </Link>
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+            
+            {/* Additional Information */}
+            <Card className="mb-6 animate-fade-in delay-400">
               <CardHeader>
-                <CardTitle>Current Election</CardTitle>
-                <CardDescription>
-                  Information about the ongoing election.
-                </CardDescription>
+                <CardTitle className="flex items-center">
+                  <InfoIcon className="h-5 w-5 mr-2 text-primary" />
+                  How to Vote
+                </CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="space-y-4">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="space-y-1">
-                      <p className="text-sm text-muted-foreground">Election Name</p>
-                      <p className="font-medium">General Election 2023</p>
-                    </div>
-                    <div className="space-y-1">
-                      <p className="text-sm text-muted-foreground">Status</p>
-                      <p className="font-medium flex items-center gap-2">
-                        <span className="inline-block w-2 h-2 rounded-full bg-green-500"></span>
-                        In Progress
-                      </p>
-                    </div>
-                  </div>
-                  
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="space-y-1">
-                      <p className="text-sm text-muted-foreground">Start Date</p>
-                      <p className="font-medium">Nov 1, 2023</p>
-                    </div>
-                    <div className="space-y-1">
-                      <p className="text-sm text-muted-foreground">End Date</p>
-                      <p className="font-medium">Nov 15, 2023</p>
-                    </div>
-                  </div>
-                </div>
+                <ol className="list-decimal pl-5 space-y-2">
+                  <li>Click on the "Cast Your Vote" button above</li>
+                  <li>Browse through the list of candidates from different parties</li>
+                  <li>Select your preferred candidate by clicking on their card</li>
+                  <li>Confirm your selection</li>
+                  <li>Your vote will be securely recorded on the blockchain</li>
+                </ol>
               </CardContent>
-              <CardFooter>
-                <Link to="/cast-vote">
-                  <Button variant="outline">View Candidates</Button>
-                </Link>
+              <CardFooter className="border-t pt-4">
+                <p className="text-sm text-muted-foreground">
+                  Note: You can only vote once. Make sure to carefully review your selection before confirming.
+                </p>
               </CardFooter>
             </Card>
           </div>

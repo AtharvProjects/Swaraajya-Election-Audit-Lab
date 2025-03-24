@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { PlusIcon, Pencil, Trash2, UserIcon, CheckIcon, XIcon } from 'lucide-react';
 import Header from '@/components/Header';
 import Sidebar from '@/components/Sidebar';
-import { useVoting } from '@/context/VotingContext';
+import { useVoting } from '@/context/useVoting';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -38,7 +38,7 @@ import {
 import { toast } from 'sonner';
 
 const ManageVoters = () => {
-  const { voters, addVoter, updateVoter, deleteVoter } = useVoting();
+  const { voters, addVoter, updateVoter, deleteVoter, refreshData } = useVoting();
   
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
@@ -102,8 +102,10 @@ const ManageVoters = () => {
     toast.success('Voter updated successfully');
   };
   
-  const handleDeleteVoter = (id: string) => {
-    deleteVoter(id);
+  const handleDeleteVoter = async (id: string) => {
+    await deleteVoter(id);
+    // Refresh all data after deleting a voter to ensure vote counts are updated
+    await refreshData();
     toast.success('Voter deleted successfully');
   };
   
@@ -251,6 +253,11 @@ const ManageVoters = () => {
                                   <AlertDialogTitle>Delete Voter</AlertDialogTitle>
                                   <AlertDialogDescription>
                                     Are you sure you want to delete {voter.name}? This action cannot be undone.
+                                    {voter.hasVoted && (
+                                      <p className="mt-2 text-amber-600">
+                                        Warning: This voter has already cast a vote. Deleting this voter will also remove their vote from the count.
+                                      </p>
+                                    )}
                                   </AlertDialogDescription>
                                 </AlertDialogHeader>
                                 <AlertDialogFooter>

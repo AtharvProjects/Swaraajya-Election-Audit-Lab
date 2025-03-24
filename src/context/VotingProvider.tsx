@@ -74,6 +74,9 @@ const CombinedVotingProvider = ({
   
   // Local loading state for this component
   const [isLoading, setIsLoading] = useState(true);
+  
+  // Election status
+  const [isElectionStarted, setIsElectionStarted] = useState(false);
 
   // Function to refresh all data from all contexts
   const refreshData = async () => {
@@ -98,7 +101,26 @@ const CombinedVotingProvider = ({
   // Load data when the component mounts
   useEffect(() => {
     refreshData();
+    
+    // Check for election status in localStorage
+    const savedElectionStatus = localStorage.getItem('isElectionStarted');
+    if (savedElectionStatus) {
+      setIsElectionStarted(savedElectionStatus === 'true');
+    }
   }, []);
+  
+  // Election control functions
+  const startElection = () => {
+    setIsElectionStarted(true);
+    localStorage.setItem('isElectionStarted', 'true');
+    showToast.success('Election Started', 'Voters can now cast their votes');
+  };
+  
+  const stopElection = () => {
+    setIsElectionStarted(false);
+    localStorage.setItem('isElectionStarted', 'false');
+    showToast.success('Election Stopped', 'Voting has been closed');
+  };
 
   // Create a combined value object
   const getVotesByParty = () => {
@@ -130,6 +152,11 @@ const CombinedVotingProvider = ({
     // From votes context
     votes: votes.votes,
     castVote: votes.castVote,
+    
+    // Election controls
+    isElectionStarted,
+    startElection,
+    stopElection,
     
     // Combined methods
     getVotesByParty,

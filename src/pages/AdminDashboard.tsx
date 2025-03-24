@@ -1,10 +1,11 @@
 
 import { useState } from 'react';
-import { BarChart3Icon, FlagIcon, UsersIcon, UserIcon, VoteIcon } from 'lucide-react';
+import { BarChart3Icon, FlagIcon, UsersIcon, UserIcon, VoteIcon, PlayIcon, StopIcon } from 'lucide-react';
 import Header from '@/components/Header';
 import Sidebar from '@/components/Sidebar';
 import DashboardCard from '@/components/DashboardCard';
-import { useVoting } from '@/context/VotingContext';
+import { useVoting } from '@/context/useVoting';
+import { Button } from '@/components/ui/button';
 import { 
   BarChart, 
   Bar, 
@@ -17,7 +18,17 @@ import {
 } from 'recharts';
 
 const AdminDashboard = () => {
-  const { parties, candidates, voters, votes, getVotesByParty, getPartyById } = useVoting();
+  const { 
+    parties, 
+    candidates, 
+    voters, 
+    votes, 
+    getVotesByParty, 
+    getPartyById, 
+    isElectionStarted,
+    startElection,
+    stopElection 
+  } = useVoting();
   
   // Prepare data for the chart
   const votesByParty = getVotesByParty();
@@ -51,7 +62,50 @@ const AdminDashboard = () => {
         
         <main className="flex-1 overflow-y-auto p-6 animate-fade-in">
           <div className="max-w-7xl mx-auto">
-            <h1 className="text-3xl font-bold mb-8">Admin Dashboard</h1>
+            <div className="flex justify-between items-center mb-8">
+              <h1 className="text-3xl font-bold">Admin Dashboard</h1>
+              
+              <div className="flex gap-2">
+                {isElectionStarted ? (
+                  <Button 
+                    variant="destructive" 
+                    onClick={stopElection}
+                    className="flex items-center gap-2"
+                  >
+                    <StopIcon className="h-4 w-4" />
+                    Stop Election
+                  </Button>
+                ) : (
+                  <Button 
+                    variant="default" 
+                    onClick={startElection}
+                    className="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700"
+                  >
+                    <PlayIcon className="h-4 w-4" />
+                    Start Election
+                  </Button>
+                )}
+              </div>
+            </div>
+            
+            {/* Election Status */}
+            <div className="mb-8">
+              <div className={`py-2 px-4 rounded-lg inline-flex items-center gap-2 text-white ${
+                isElectionStarted ? 'bg-emerald-600' : 'bg-amber-600'
+              }`}>
+                {isElectionStarted ? (
+                  <>
+                    <PlayIcon className="h-4 w-4" />
+                    <span>Election is in progress</span>
+                  </>
+                ) : (
+                  <>
+                    <StopIcon className="h-4 w-4" />
+                    <span>Election is not started</span>
+                  </>
+                )}
+              </div>
+            </div>
             
             {/* Stats Cards */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
@@ -139,10 +193,10 @@ const AdminDashboard = () => {
                           </div>
                           <div>
                             <p className="font-medium">
-                              {voter?.name} voted for {candidate?.name}
+                              {voter?.name || 'Unknown voter'} voted for {candidate?.name || 'Unknown candidate'}
                             </p>
                             <p className="text-sm text-muted-foreground">
-                              {party?.name} • {new Date(vote.timestamp).toLocaleString()}
+                              {party?.name || 'Unknown party'} • {new Date(vote.timestamp).toLocaleString()}
                             </p>
                           </div>
                         </div>

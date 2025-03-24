@@ -83,6 +83,18 @@ export const updateVoterInDb = async (voter: Voter): Promise<Voter> => {
 export const deleteVoterFromDb = async (id: string): Promise<void> => {
   console.log('Deleting voter from DB:', id);
   try {
+    // First, delete any votes associated with this voter
+    const { error: votesError } = await supabase
+      .from('votes')
+      .delete()
+      .eq('voter_id', id);
+
+    if (votesError) {
+      console.error('Error deleting voter votes:', votesError);
+      throw votesError;
+    }
+
+    // Then delete the voter
     const { error } = await supabase
       .from('users')
       .delete()
