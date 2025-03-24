@@ -205,11 +205,15 @@ export const VotingProvider = ({ children }: { children: ReactNode }) => {
       const newDbVote = await castVoteInDb(voterId, candidateId, hash);
       const newVote = mapDbVoteToClient(newDbVote);
       
-      // Update local state
+      // Update local state for votes
       setVotes(prev => [...prev, newVote]);
+      
+      // Update local state for voters - mark the voter as having voted
       setVoters(prev => prev.map(voter => 
         voter.id === voterId ? { ...voter, hasVoted: true } : voter
       ));
+      
+      console.log(`Updated voter ${voterId} hasVoted status to true`);
     } catch (error) {
       console.error('Error casting vote:', error);
       showToast.error('Failed to cast vote', 'Database operation failed');
