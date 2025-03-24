@@ -1,11 +1,11 @@
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { VoteIcon, InfoIcon, UsersIcon, FlagIcon, BarChart3Icon } from 'lucide-react';
 import Header from '@/components/Header';
 import Sidebar from '@/components/Sidebar';
 import DashboardCard from '@/components/DashboardCard';
-import { useVoting } from '@/context/VotingContext';
+import { useVoting } from '@/context/useVoting';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -17,15 +17,27 @@ import {
 } from "@/components/ui/card";
 
 const VoterDashboard = () => {
-  const { parties, candidates, votes } = useVoting();
+  const { parties, candidates, votes, voters } = useVoting();
   
   // In a real app, you would fetch the current user/voter info
-  const currentVoter = {
+  const [currentVoter, setCurrentVoter] = useState({
     id: "voter-01",
     name: "John Doe",
     email: "john.doe@example.com",
     hasVoted: false
-  };
+  });
+  
+  // Update the current voter status based on voters data
+  useEffect(() => {
+    // Find the voter in our data (in a real app, this would be the logged-in user)
+    const foundVoter = voters.find(v => v.id === currentVoter.id);
+    if (foundVoter) {
+      setCurrentVoter(prev => ({
+        ...prev,
+        hasVoted: foundVoter.hasVoted
+      }));
+    }
+  }, [voters, currentVoter.id]);
   
   return (
     <div className="flex h-screen bg-background">

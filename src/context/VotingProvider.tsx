@@ -28,14 +28,27 @@ export const VotingProvider = ({ children }: { children: ReactNode }) => {
 
 // Wrapper component to provide voter update callback to VotesProvider
 const VotesProviderWithContext = ({ children }: { children: ReactNode }) => {
-  const { voters, updateVoter } = useVoters();
+  const { voters, updateVoter, refreshVoters } = useVoters();
   
   const handleVoteCast = async (voterId: string) => {
+    console.log(`Handling vote cast for voter ID: ${voterId}`);
+    
     // Find the voter and update their status
     const voter = voters.find(v => v.id === voterId);
     if (voter) {
-      await updateVoter({ ...voter, hasVoted: true });
-      console.log(`Updated voter ${voterId} hasVoted status to true`);
+      try {
+        console.log(`Updating voter ${voterId} hasVoted status to true`);
+        await updateVoter({ ...voter, hasVoted: true });
+        
+        // Refresh voters list to ensure UI is updated
+        await refreshVoters();
+        console.log(`Updated voter ${voterId} hasVoted status to true and refreshed voters`);
+      } catch (error) {
+        console.error(`Error updating voter status for ${voterId}:`, error);
+        showToast.error('Failed to update voter status', 'Database operation failed');
+      }
+    } else {
+      console.warn(`Voter with ID ${voterId} not found when trying to update voting status`);
     }
   };
 

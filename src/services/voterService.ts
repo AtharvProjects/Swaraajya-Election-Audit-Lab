@@ -54,6 +54,7 @@ export const addVoterToDb = async (voter: Omit<Voter, 'id' | 'has_voted'>): Prom
 export const updateVoterInDb = async (voter: Voter): Promise<Voter> => {
   console.log('Updating voter in DB:', voter);
   try {
+    // Ensure the has_voted property is correctly passed
     const { data, error } = await supabase
       .from('users')
       .update({

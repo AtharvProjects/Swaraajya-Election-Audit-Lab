@@ -42,7 +42,8 @@ export const VotesProvider = ({ children, onVoteCast }: { children: ReactNode, o
       
       // Notify parent about vote cast event
       if (onVoteCast) {
-        onVoteCast(voterId);
+        console.log(`Calling onVoteCast callback for voter ${voterId}`);
+        await onVoteCast(voterId);
       }
       
       console.log(`Vote cast by ${voterId} for candidate ${candidateId}`);
