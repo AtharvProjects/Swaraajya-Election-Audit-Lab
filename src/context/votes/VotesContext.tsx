@@ -39,7 +39,12 @@ export const VotesProvider = ({ children, onVoteCast }: { children: ReactNode, o
       
       try {
         // Initialize blockchain service and request account access
-        await blockchainService.init();
+        const initialized = await blockchainService.init();
+        if (!initialized) {
+          throw new Error('Failed to initialize blockchain service');
+        }
+        
+        console.log('Requesting MetaMask account access...');
         const account = await blockchainService.requestAccount();
         
         if (!account) {

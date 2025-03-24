@@ -29,8 +29,8 @@ const VOTING_ABI: AbiItem[] = [
 ];
 
 // This would be the address of your deployed contract on Ganache
-// For testing, we're using a placeholder address
-const VOTING_CONTRACT_ADDRESS = '0x0000000000000000000000000000000000000000';
+// For demonstration purposes we're using a test address
+const VOTING_CONTRACT_ADDRESS = '0x8B45D5a8617505F8E690D5151C3d6D6f96F36812';
 
 class BlockchainService {
   private web3: Web3 | null = null;
@@ -81,37 +81,46 @@ class BlockchainService {
   }
 
   async requestAccount(): Promise<string | null> {
-    if (!this.web3) {
-      const initialized = await this.init();
-      if (!initialized) return null;
-    }
-    
     try {
+      if (!this.web3) {
+        const initialized = await this.init();
+        if (!initialized) return null;
+      }
+      
       console.log('Requesting account access from MetaMask...');
-      // Request account access
+      
+      // Force MetaMask to show the account selection popup
       const accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
       console.log('MetaMask accounts:', accounts);
-      return accounts[0];
+      
+      if (accounts && accounts.length > 0) {
+        return accounts[0];
+      } else {
+        console.warn('No accounts returned from MetaMask');
+        return null;
+      }
     } catch (error) {
-      console.error('User denied account access:', error);
+      console.error('User denied account access or error occurred:', error);
       return null;
     }
   }
 
   async castVote(candidateId: string): Promise<string | null> {
-    if (!this.web3 || !this.contract) {
-      const initialized = await this.init();
-      if (!initialized) {
-        throw new Error('Blockchain service not initialized');
-      }
-    }
-    
     try {
+      if (!this.web3 || !this.contract) {
+        const initialized = await this.init();
+        if (!initialized) {
+          throw new Error('Blockchain service not initialized');
+        }
+      }
+      
+      // Ensure we have an active account
       const accounts = await this.web3!.eth.getAccounts();
       if (!accounts || accounts.length === 0) {
+        console.log('No accounts available, requesting account access...');
         const account = await this.requestAccount();
         if (!account) {
-          throw new Error('No accounts available');
+          throw new Error('No accounts available. User may have denied access.');
         }
       }
       
@@ -119,8 +128,13 @@ class BlockchainService {
       const activeAccount = (await this.web3!.eth.getAccounts())[0];
       console.log('Active account for transaction:', activeAccount);
       
+      if (!activeAccount) {
+        throw new Error('No active account found after requestAccount');
+      }
+      
       // Send transaction to vote
-      console.log(`Sending vote transaction for candidate ${candidateId}`);
+      console.log(`Sending vote transaction for candidate ${candidateId} from account ${activeAccount}`);
+      
       const result = await this.contract.methods.vote(candidateId).send({
         from: activeAccount,
         gas: 200000 // Gas limit
