@@ -1,7 +1,7 @@
 
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { CheckCircle2, AlertTriangle } from 'lucide-react';
+import { CheckCircle2, AlertTriangle, Wallet } from 'lucide-react';
 import Header from '@/components/Header';
 import Sidebar from '@/components/Sidebar';
 import { useVoting } from '@/context/useVoting';
@@ -15,6 +15,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { toast } from 'sonner';
+import blockchainService from '@/services/blockchainService';
 
 const CastVote = () => {
   const navigate = useNavigate();
@@ -31,9 +32,31 @@ const CastVote = () => {
   const [isConfirmDialogOpen, setIsConfirmDialogOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isCompleted, setIsCompleted] = useState(false);
+  const [walletConnected, setWalletConnected] = useState(false);
+  const [walletAddress, setWalletAddress] = useState<string | null>(null);
   
   // In a real app, you would get the current voter from authentication
   const currentVoter = voters.find(v => v.id === "voter-01");
+  
+  // Try to connect to MetaMask on load
+  useEffect(() => {
+    const checkWalletConnection = async () => {
+      try {
+        if (await blockchainService.init()) {
+          const account = await blockchainService.requestAccount();
+          if (account) {
+            setWalletAddress(account);
+            setWalletConnected(true);
+            console.log('Wallet connected:', account);
+          }
+        }
+      } catch (error) {
+        console.error('Error connecting to wallet:', error);
+      }
+    };
+    
+    checkWalletConnection();
+  }, []);
   
   // Check if the user has already voted or if election hasn't started
   useEffect(() => {
@@ -53,6 +76,25 @@ const CastVote = () => {
   
   const handleCandidateSelect = (candidateId: string) => {
     setSelectedCandidate(candidateId);
+  };
+  
+  const connectWallet = async () => {
+    try {
+      await blockchainService.init();
+      const account = await blockchainService.requestAccount();
+      if (account) {
+        setWalletAddress(account);
+        setWalletConnected(true);
+        toast.success('Wallet connected successfully', {
+          description: `Connected to ${account.substring(0, 6)}...${account.substring(account.length - 4)}`
+        });
+      }
+    } catch (error) {
+      console.error('Error connecting wallet:', error);
+      toast.error('Failed to connect wallet', {
+        description: 'Please make sure MetaMask is installed and unlocked'
+      });
+    }
   };
   
   const handleConfirmVote = async () => {
@@ -97,11 +139,34 @@ const CastVote = () => {
         
         <main className="flex-1 overflow-y-auto p-6 animate-fade-in">
           <div className="max-w-7xl mx-auto">
-            <div className="mb-8">
-              <h1 className="text-3xl font-bold">Cast Your Vote</h1>
-              <p className="text-muted-foreground mt-2">
-                Select the candidate you want to vote for.
-              </p>
+            <div className="mb-8 flex justify-between items-center">
+              <div>
+                <h1 className="text-3xl font-bold">Cast Your Vote</h1>
+                <p className="text-muted-foreground mt-2">
+                  Select the candidate you want to vote for.
+                </p>
+              </div>
+              
+              {/* Wallet connection status */}
+              <div>
+                {walletConnected ? (
+                  <div className="flex items-center gap-2 bg-green-50 text-green-700 px-3 py-2 rounded-lg">
+                    <Wallet className="h-4 w-4" />
+                    <span className="text-sm font-medium">
+                      {walletAddress?.substring(0, 6)}...{walletAddress?.substring(walletAddress.length - 4)}
+                    </span>
+                  </div>
+                ) : (
+                  <Button 
+                    variant="outline" 
+                    className="flex items-center gap-2"
+                    onClick={connectWallet}
+                  >
+                    <Wallet className="h-4 w-4" />
+                    Connect Wallet
+                  </Button>
+                )}
+              </div>
             </div>
             
             {!isElectionStarted ? (
@@ -122,6 +187,25 @@ const CastVote = () => {
               </div>
             ) : (
               <>
+                {/* Blockchain explainer */}
+                <div className="mb-8 bg-blue-50 border border-blue-200 rounded-lg p-4">
+                  <div className="flex items-start gap-3">
+                    <Wallet className="h-5 w-5 text-blue-500 mt-0.5" />
+                    <div>
+                      <h3 className="font-medium text-blue-800 mb-1">Blockchain Voting Enabled</h3>
+                      <p className="text-blue-700 text-sm mb-2">
+                        This election uses blockchain technology to ensure vote integrity and transparency.
+                        Your vote will be stored securely on the blockchain.
+                      </p>
+                      {!walletConnected && (
+                        <Button size="sm" variant="outline" onClick={connectWallet} className="mt-1">
+                          Connect MetaMask
+                        </Button>
+                      )}
+                    </div>
+                  </div>
+                </div>
+                
                 {/* Candidates by Party */}
                 {Object.keys(candidatesByParty).map(partyId => {
                   const party = getPartyById(partyId);
@@ -183,13 +267,22 @@ const CastVote = () => {
                 })}
                 
                 {/* Bottom action bar */}
-                <div className="sticky bottom-0 bg-background border-t p-4 flex justify-end">
-                  <Button
-                    disabled={!selectedCandidate}
-                    onClick={() => setIsConfirmDialogOpen(true)}
-                  >
-                    Continue to Confirm Vote
-                  </Button>
+                <div className="sticky bottom-0 bg-background border-t p-4 flex justify-between items-center">
+                  {!walletConnected && (
+                    <Button variant="outline" onClick={connectWallet}>
+                      <Wallet className="h-4 w-4 mr-2" />
+                      Connect Wallet
+                    </Button>
+                  )}
+                  
+                  <div className={`flex justify-${walletConnected ? 'end' : 'end'} flex-1`}>
+                    <Button
+                      disabled={!selectedCandidate || !walletConnected}
+                      onClick={() => setIsConfirmDialogOpen(true)}
+                    >
+                      Continue to Confirm Vote
+                    </Button>
+                  </div>
                 </div>
                 
                 {/* Confirmation Dialog */}
@@ -210,7 +303,7 @@ const CastVote = () => {
                             <CheckCircle2 className="h-12 w-12 text-green-500 mx-auto mb-4" />
                             <h3 className="text-xl font-semibold mb-2">Vote Cast Successfully!</h3>
                             <p className="text-muted-foreground">
-                              Your vote has been securely recorded.
+                              Your vote has been securely recorded on the blockchain.
                               Redirecting you to the dashboard...
                             </p>
                           </div>
@@ -241,6 +334,21 @@ const CastVote = () => {
                               })()}
                             </div>
                             
+                            <div className="mb-4 p-4 bg-blue-50 rounded-lg border border-blue-100">
+                              <p className="text-sm text-blue-800 mb-2 font-medium">
+                                Blockchain Transaction Information
+                              </p>
+                              <p className="text-xs text-blue-700">
+                                Your vote will be sent as a transaction to the blockchain using MetaMask.
+                                You'll need to confirm this transaction in the MetaMask popup.
+                              </p>
+                              {walletConnected && (
+                                <p className="text-xs text-blue-700 mt-2">
+                                  Connected wallet: {walletAddress?.substring(0, 6)}...{walletAddress?.substring(walletAddress.length - 4)}
+                                </p>
+                              )}
+                            </div>
+                            
                             <p className="text-amber-600 text-sm mb-4">
                               Warning: Once submitted, your vote cannot be changed, and you won't be able to vote again in this election.
                             </p>
@@ -261,7 +369,7 @@ const CastVote = () => {
                           </Button>
                           <Button 
                             onClick={handleConfirmVote}
-                            disabled={isSubmitting || !selectedCandidate}
+                            disabled={isSubmitting || !selectedCandidate || !walletConnected}
                           >
                             {isSubmitting ? 'Submitting...' : 'Submit Vote'}
                           </Button>

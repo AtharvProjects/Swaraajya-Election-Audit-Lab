@@ -1,9 +1,10 @@
 
 import { createContext, useContext, useState, ReactNode } from 'react';
-import { castVoteInDb, fetchVotes } from '@/services/databaseService';
+import { castVoteInDb, fetchVotes } from '@/services/voteService';
 import { Vote } from '@/types/votingTypes';
 import { mapDbVoteToClient } from '@/utils/entityMappers';
 import { showToast } from '@/utils/toastUtils';
+import blockchainService from '@/services/blockchainService';
 
 export interface VotesContextType {
   votes: Vote[];
@@ -31,8 +32,61 @@ export const VotesProvider = ({ children, onVoteCast }: { children: ReactNode, o
   // Vote operations
   const castVote = async (voterId: string, candidateId: string) => {
     try {
-      // Create a hash for the vote (in a real app, this would be a blockchain transaction)
-      const hash = Math.random().toString(36).substring(2, 15);
+      console.log('Attempting to cast vote with blockchain...');
+      
+      // First try to cast the vote on the blockchain
+      let transactionHash = null;
+      
+      try {
+        // Initialize blockchain service and request account access
+        await blockchainService.init();
+        const account = await blockchainService.requestAccount();
+        
+        if (!account) {
+          showToast.error(
+            'MetaMask not connected', 
+            'Please connect your MetaMask wallet to cast your vote'
+          );
+          throw new Error('MetaMask not connected');
+        }
+        
+        // Cast vote on blockchain
+        console.log(`Casting vote on blockchain for candidate ${candidateId}`);
+        transactionHash = await blockchainService.castVote(candidateId);
+        console.log('Vote cast on blockchain, transaction hash:', transactionHash);
+        
+        if (!transactionHash) {
+          throw new Error('Failed to cast vote on blockchain');
+        }
+        
+        showToast.success(
+          'Blockchain transaction successful', 
+          'Your vote has been recorded on the blockchain'
+        );
+      } catch (blockchainError: any) {
+        console.error('Blockchain voting error:', blockchainError);
+        
+        // If user rejected transaction in MetaMask, stop the voting process
+        if (blockchainError.message && blockchainError.message.includes('User denied')) {
+          showToast.error(
+            'Transaction rejected', 
+            'You rejected the transaction in MetaMask'
+          );
+          throw blockchainError;
+        }
+        
+        // For other blockchain errors, show a warning but continue with database voting
+        showToast.warning(
+          'Blockchain voting unavailable', 
+          'Falling back to database storage for your vote'
+        );
+        
+        // Continue with database voting even if blockchain voting fails
+        console.log('Continuing with database voting after blockchain error');
+      }
+      
+      // Create a hash for the vote (use blockchain hash if available)
+      const hash = transactionHash || Math.random().toString(36).substring(2, 15);
       
       const newDbVote = await castVoteInDb(voterId, candidateId, hash);
       const newVote = mapDbVoteToClient(newDbVote);
@@ -49,7 +103,7 @@ export const VotesProvider = ({ children, onVoteCast }: { children: ReactNode, o
       console.log(`Vote cast by ${voterId} for candidate ${candidateId}`);
     } catch (error) {
       console.error('Error casting vote:', error);
-      showToast.error('Failed to cast vote', 'Database operation failed');
+      showToast.error('Failed to cast vote', 'Please try again');
       throw error;
     }
   };
