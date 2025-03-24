@@ -1,6 +1,6 @@
 
 import { useContext } from 'react';
-import { VotingContext, VotingContextType } from './VotingProvider';
+import { VotingContext, VotingContextType } from './VotingContext';
 
 export const useVoting = (): VotingContextType => {
   const context = useContext(VotingContext);

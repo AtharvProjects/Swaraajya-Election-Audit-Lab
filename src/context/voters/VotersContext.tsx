@@ -25,7 +25,7 @@ export const VotersProvider = ({ children }: { children: ReactNode }) => {
     try {
       const votersData = await fetchVoters();
       setVoters(votersData.map(mapDbVoterToClient));
-      return votersData;
+      // Return void instead of votersData to match interface
     } catch (error) {
       console.error('Error loading voters:', error);
       throw error;
@@ -79,7 +79,7 @@ export const VotersProvider = ({ children }: { children: ReactNode }) => {
     return voters.find(voter => voter.id === id);
   };
 
-  const value = {
+  const value: VotersContextType = {
     voters,
     addVoter,
     updateVoter,

@@ -25,7 +25,7 @@ export const CandidatesProvider = ({ children }: { children: ReactNode }) => {
     try {
       const candidatesData = await fetchCandidates();
       setCandidates(candidatesData.map(mapDbCandidateToClient));
-      return candidatesData;
+      // Return void instead of candidatesData to match interface
     } catch (error) {
       console.error('Error loading candidates:', error);
       throw error;
@@ -78,7 +78,7 @@ export const CandidatesProvider = ({ children }: { children: ReactNode }) => {
     return candidates.find(candidate => candidate.id === id);
   };
 
-  const value = {
+  const value: CandidatesContextType = {
     candidates,
     addCandidate,
     updateCandidate,

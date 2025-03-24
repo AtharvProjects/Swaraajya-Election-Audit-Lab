@@ -117,7 +117,7 @@ const CombinedVotingProvider = ({
     getVotesByParty,
     
     // Loading state and refresh
-    loading: loading,
+    loading,
     refreshData
   };
 

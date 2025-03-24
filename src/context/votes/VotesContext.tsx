@@ -21,7 +21,7 @@ export const VotesProvider = ({ children, onVoteCast }: { children: ReactNode, o
     try {
       const votesData = await fetchVotes();
       setVotes(votesData.map(mapDbVoteToClient));
-      return votesData;
+      // Return void instead of votesData to match interface
     } catch (error) {
       console.error('Error loading votes:', error);
       throw error;
@@ -72,7 +72,7 @@ export const VotesProvider = ({ children, onVoteCast }: { children: ReactNode, o
     return votesByParty;
   };
 
-  const value = {
+  const value: VotesContextType = {
     votes,
     castVote,
     refreshVotes,

@@ -1,4 +1,3 @@
-
 import { createContext, useContext, useState, ReactNode } from 'react';
 import { 
   fetchParties, addPartyToDb, updatePartyInDb, deletePartyFromDb
@@ -25,14 +24,12 @@ export const PartiesProvider = ({ children }: { children: ReactNode }) => {
     try {
       const partiesData = await fetchParties();
       setParties(partiesData.map(mapDbPartyToClient));
-      return partiesData;
     } catch (error) {
       console.error('Error loading parties:', error);
       throw error;
     }
   };
 
-  // Party operations
   const addParty = async (party: Omit<Party, 'id'>) => {
     try {
       const newDbParty = await addPartyToDb(mapClientPartyToDb(party));
@@ -72,12 +69,11 @@ export const PartiesProvider = ({ children }: { children: ReactNode }) => {
     }
   };
 
-  // Helper methods
   const getPartyById = (id: string) => {
     return parties.find(party => party.id === id);
   };
 
-  const value = {
+  const value: PartiesContextType = {
     parties,
     addParty,
     updateParty,
