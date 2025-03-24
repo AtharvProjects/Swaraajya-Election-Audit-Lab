@@ -58,10 +58,14 @@ const CombinedVotingProvider = ({
   const candidates = useCandidates();
   const voters = useVoters();
   const votes = useVotes();
+  
+  // Local loading state for this component
+  const [isLoading, setIsLoading] = useState(true);
 
   // Function to refresh all data from all contexts
   const refreshData = async () => {
     setLoading(true);
+    setIsLoading(true);
     try {
       await Promise.all([
         parties.refreshParties(),
@@ -74,6 +78,7 @@ const CombinedVotingProvider = ({
       showToast.error('Failed to load data from database', 'Please make sure you have set up Supabase correctly');
     } finally {
       setLoading(false);
+      setIsLoading(false);
     }
   };
 
@@ -117,7 +122,7 @@ const CombinedVotingProvider = ({
     getVotesByParty,
     
     // Loading state and refresh
-    loading,
+    loading: isLoading,
     refreshData
   };
 
