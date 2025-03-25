@@ -1,3 +1,4 @@
+
 import { createContext, useContext, useState, ReactNode } from 'react';
 import { castVoteInDb, fetchVotes } from '@/services/voteService';
 import { Vote } from '@/types/votingTypes';
@@ -42,11 +43,13 @@ export const VotesProvider = ({ children, onVoteCast }: { children: ReactNode, o
           throw new Error('MetaMask not installed');
         }
         
+        // Initialize blockchain service
         const initialized = await blockchainService.init();
         if (!initialized) {
           throw new Error('Failed to initialize blockchain service');
         }
         
+        // This explicit request will trigger the MetaMask popup if not already connected
         console.log('Requesting MetaMask account access...');
         await window.ethereum.request({ method: 'eth_requestAccounts' });
         
@@ -61,6 +64,11 @@ export const VotesProvider = ({ children, onVoteCast }: { children: ReactNode, o
         }
         
         console.log(`Casting vote on blockchain for candidate ${candidateId}`);
+        
+        // Ensure MetaMask is freshly connected before transaction
+        await window.ethereum.request({ method: 'eth_requestAccounts' });
+        
+        // Cast vote on blockchain
         transactionHash = await blockchainService.castVote(candidateId);
         console.log('Vote cast on blockchain, transaction hash:', transactionHash);
         

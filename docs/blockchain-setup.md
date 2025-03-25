@@ -1,74 +1,66 @@
 
-# Blockchain Setup Guide
+# Blockchain Integration Setup Guide
 
-This guide will help you set up the blockchain integration for BlockVote using Ganache (local blockchain) and MetaMask.
+This guide provides instructions on how to properly set up the blockchain integration for your voting application.
 
 ## Prerequisites
 
-- [Ganache](https://trufflesuite.com/ganache/) - A personal blockchain for Ethereum development
-- [MetaMask](https://metamask.io/) - Browser extension wallet
+1. Install [MetaMask](https://metamask.io/download/) browser extension
+2. Set up a compatible blockchain network (Ethereum, Polygon, or a local development blockchain)
+3. Deploy the voting smart contract to your chosen network
+4. Have some test ETH in your MetaMask wallet for gas fees
 
-## Step 1: Set up Ganache
+## Contract Implementation
 
-1. Download and install Ganache from [trufflesuite.com/ganache](https://trufflesuite.com/ganache/)
-2. Launch Ganache and select "Quickstart" to create a new blockchain workspace
-3. Ganache will start a local blockchain on `http://127.0.0.1:7545` with 10 pre-funded accounts
+The application is configured to work with a voting smart contract at address: `0xdc9cb6BD84A8BaA955651D2a7D44aDbeE7eA964f`
 
-![Ganache Interface](https://trufflesuite.com/img/docs/ganache/ganache-home.png)
+### Smart Contract Interface
 
-## Step 2: Connect MetaMask to Ganache
+The contract implements the following key functions:
 
-1. Install the MetaMask extension for your browser if you haven't already
-2. Open MetaMask and click on the network dropdown (usually says "Ethereum Mainnet")
-3. Select "Add Network" and then "Add a network manually"
-4. Fill in the following details:
-   - Network Name: `Ganache`
-   - New RPC URL: `http://127.0.0.1:7545` (the URL shown in Ganache)
-   - Chain ID: `1337` (default for Ganache)
-   - Currency Symbol: `ETH`
-5. Click "Save"
+- `vote(uint256 _candidateId)`: Casts a vote for a specific candidate
+- `hasVoted(address _voter)`: Checks if an address has already voted
+- `getTotalVotes()`: Returns the total number of votes cast
+- `getCandidate(uint256 _candidateId)`: Returns details about a specific candidate
 
-## Step 3: Import a Ganache Account to MetaMask
+## Configuration Steps
 
-1. In Ganache, click on the key icon next to any account to view its private key
-2. Copy the private key
-3. In MetaMask, click on your account icon (top-right) and select "Import Account"
-4. Paste the private key and click "Import"
-5. You should now have the Ganache account in MetaMask with 100 ETH
+1. **Connect to the correct network**:
+   - Open MetaMask
+   - Select the network where your contract is deployed
+   - If using a custom network, add it using the RPC URL and Chain ID
 
-## Step 4: Update Contract Address in BlockVote
+2. **Test your connection**:
+   - Ensure your MetaMask wallet is unlocked
+   - Verify you have sufficient ETH for gas fees
+   - Try a test transaction to confirm network connectivity
 
-For demonstration purposes, BlockVote includes a mock contract address. For a real implementation:
+## Candidate ID Formatting
 
-1. Deploy your voting contract to Ganache (see advanced section below)
-2. Update the contract address in `src/services/blockchainService.ts`:
-
-```javascript
-const VOTING_CONTRACT_ADDRESS = '0xYourDeployedContractAddress';
-```
-
-## Step 5: Test the Integration
-
-1. Start the BlockVote application (`npm run dev`)
-2. Log in as a voter
-3. Attempt to cast a vote
-4. MetaMask should prompt you to confirm the transaction
-5. After confirming, the vote should be recorded
-
-## Advanced: Deploying Your Own Voting Contract
-
-For a complete implementation:
-
-1. Install Truffle: `npm install -g truffle`
-2. Create a new Truffle project: `truffle init`
-3. Write your own voting contract in Solidity
-4. Compile the contract: `truffle compile`
-5. Deploy to Ganache: `truffle migrate`
-6. Update the contract address and ABI in BlockVote
+Important: The application handles candidate IDs in string format (e.g., "candidate-1"), but the blockchain contract expects numeric IDs (e.g., 1). The application automatically converts these formats, but keep this in mind when debugging.
 
 ## Troubleshooting
 
-- **MetaMask not connecting to Ganache**: Ensure Ganache is running and the RPC URL and Chain ID match
-- **Transaction errors**: Check console logs for details. Ensure your contract has the correct functions and permissions
-- **"Nonce too high" error**: Reset your MetaMask account (Settings > Advanced > Reset Account)
-- **Slow transactions**: Ganache should process transactions instantly. If it's slow, restart Ganache
+If MetaMask is not opening when voting:
+
+1. Check that MetaMask is installed and logged in
+2. Refresh the page and try again
+3. Check the console for error messages
+4. Ensure your browser allows popups from the application
+5. Try a different browser if issues persist
+
+## Extending the Integration
+
+To extend the blockchain integration beyond voting:
+
+1. Add new methods to the BlockchainService class in `src/services/blockchainService.ts`
+2. Update smart contract functions as needed
+3. Implement additional UI components for new blockchain interactions
+
+## Development Notes
+
+When testing locally:
+
+- Consider using Ganache or Hardhat for a local blockchain
+- Update the contract address to your locally deployed contract
+- Use lower gas fees for testing purposes

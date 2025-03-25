@@ -3,34 +3,209 @@ import Web3 from 'web3';
 import { AbiItem } from 'web3-utils';
 import { showToast } from '@/utils/toastUtils';
 
-// Mock ABI for demonstration - in a real app, you would import this from your compiled contract
+// Real contract ABI from user input
 const VOTING_ABI: AbiItem[] = [
   {
-    "inputs": [{"name": "_candidateId", "type": "string"}],
+    "inputs": [],
+    "stateMutability": "nonpayable",
+    "type": "constructor"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      {
+        "indexed": true,
+        "internalType": "uint256",
+        "name": "_candidateId",
+        "type": "uint256"
+      }
+    ],
+    "name": "votedEvent",
+    "type": "event"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "uint256",
+        "name": "",
+        "type": "uint256"
+      }
+    ],
+    "name": "candidates",
+    "outputs": [
+      {
+        "internalType": "uint256",
+        "name": "id",
+        "type": "uint256"
+      },
+      {
+        "internalType": "string",
+        "name": "name",
+        "type": "string"
+      },
+      {
+        "internalType": "string",
+        "name": "party",
+        "type": "string"
+      },
+      {
+        "internalType": "uint256",
+        "name": "voteCount",
+        "type": "uint256"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function",
+    "constant": true
+  },
+  {
+    "inputs": [],
+    "name": "candidatesCount",
+    "outputs": [
+      {
+        "internalType": "uint256",
+        "name": "",
+        "type": "uint256"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function",
+    "constant": true
+  },
+  {
+    "inputs": [],
+    "name": "totalVotes",
+    "outputs": [
+      {
+        "internalType": "uint256",
+        "name": "",
+        "type": "uint256"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function",
+    "constant": true
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "address",
+        "name": "",
+        "type": "address"
+      }
+    ],
+    "name": "voters",
+    "outputs": [
+      {
+        "internalType": "bool",
+        "name": "",
+        "type": "bool"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function",
+    "constant": true
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "uint256",
+        "name": "_candidateId",
+        "type": "uint256"
+      }
+    ],
     "name": "vote",
     "outputs": [],
     "stateMutability": "nonpayable",
     "type": "function"
   },
   {
-    "inputs": [{"name": "", "type": "address"}],
-    "name": "voters",
-    "outputs": [{"name": "", "type": "bool"}],
+    "inputs": [
+      {
+        "internalType": "uint256",
+        "name": "_candidateId",
+        "type": "uint256"
+      }
+    ],
+    "name": "getCandidate",
+    "outputs": [
+      {
+        "internalType": "uint256",
+        "name": "id",
+        "type": "uint256"
+      },
+      {
+        "internalType": "string",
+        "name": "name",
+        "type": "string"
+      },
+      {
+        "internalType": "string",
+        "name": "party",
+        "type": "string"
+      },
+      {
+        "internalType": "uint256",
+        "name": "voteCount",
+        "type": "uint256"
+      }
+    ],
     "stateMutability": "view",
-    "type": "function"
+    "type": "function",
+    "constant": true
   },
   {
     "inputs": [],
-    "name": "totalVotes",
-    "outputs": [{"name": "", "type": "uint256"}],
+    "name": "getCandidatesCount",
+    "outputs": [
+      {
+        "internalType": "uint256",
+        "name": "",
+        "type": "uint256"
+      }
+    ],
     "stateMutability": "view",
-    "type": "function"
+    "type": "function",
+    "constant": true
+  },
+  {
+    "inputs": [],
+    "name": "getTotalVotes",
+    "outputs": [
+      {
+        "internalType": "uint256",
+        "name": "",
+        "type": "uint256"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function",
+    "constant": true
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "address",
+        "name": "_voter",
+        "type": "address"
+      }
+    ],
+    "name": "hasVoted",
+    "outputs": [
+      {
+        "internalType": "bool",
+        "name": "",
+        "type": "bool"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function",
+    "constant": true
   }
 ];
 
-// This is a valid ETH address format that will pass the Web3 validation
-// In a real app, replace this with your actual deployed contract address
-const VOTING_CONTRACT_ADDRESS = '0x8B45D5a8617505F8E690D5151C3d6D6f96F36812'.toLowerCase();
+// Real contract address from user input
+const VOTING_CONTRACT_ADDRESS = '0xdc9cb6BD84A8BaA955651D2a7D44aDbeE7eA964f';
 
 class BlockchainService {
   private web3: Web3 | null = null;
@@ -57,7 +232,7 @@ class BlockchainService {
         // Create a new web3 instance
         this.web3 = new Web3(window.ethereum);
         
-        // Create contract instance with the lowercase address to avoid checksum errors
+        // Create contract instance
         this.contract = new this.web3.eth.Contract(
           VOTING_ABI,
           VOTING_CONTRACT_ADDRESS
@@ -90,7 +265,6 @@ class BlockchainService {
       console.log('Requesting account access from MetaMask...');
       
       // Explicitly request accounts to trigger the MetaMask popup
-      // This line is crucial - it's what makes the MetaMask popup appear
       const accounts = await window.ethereum.request({ 
         method: 'eth_requestAccounts' 
       });
@@ -118,7 +292,7 @@ class BlockchainService {
         }
       }
       
-      // Ensure we have an active account by explicitly requesting account access
+      // Ensure we have an active account by explicitly requesting access
       // This will trigger the MetaMask popup if not already connected
       const account = await this.requestAccount();
       if (!account) {
@@ -127,10 +301,17 @@ class BlockchainService {
       
       console.log('Active account for transaction:', account);
       
-      // Send transaction to vote
-      console.log(`Sending vote transaction for candidate ${candidateId} from account ${account}`);
+      // Convert string candidateId to number for contract interaction
+      const numericCandidateId = parseInt(candidateId.replace('candidate-', ''), 10);
       
-      const result = await this.contract.methods.vote(candidateId).send({
+      if (isNaN(numericCandidateId)) {
+        throw new Error(`Invalid candidate ID: ${candidateId}`);
+      }
+      
+      console.log(`Sending vote transaction for candidate ID ${numericCandidateId} from account ${account}`);
+      
+      // Send transaction to vote using the numeric ID
+      const result = await this.contract.methods.vote(numericCandidateId).send({
         from: account,
         gas: 200000 // Gas limit
       });
@@ -152,7 +333,7 @@ class BlockchainService {
     }
     
     try {
-      return await this.contract.methods.voters(address).call();
+      return await this.contract.methods.hasVoted(address).call();
     } catch (error) {
       console.error('Error checking if voter has voted:', error);
       return false;
@@ -168,7 +349,7 @@ class BlockchainService {
     }
     
     try {
-      const totalVotes = await this.contract.methods.totalVotes().call();
+      const totalVotes = await this.contract.methods.getTotalVotes().call();
       return parseInt(totalVotes, 10);
     } catch (error) {
       console.error('Error getting total votes:', error);
