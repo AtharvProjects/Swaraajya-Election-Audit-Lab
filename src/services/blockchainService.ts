@@ -28,9 +28,9 @@ const VOTING_ABI: AbiItem[] = [
   }
 ];
 
-// Updated to use a more realistic contract address format
-// This is still a placeholder - you'd replace with your actual deployed contract address
-const VOTING_CONTRACT_ADDRESS = '0x8B45D5a8617505F8E690D5151C3d6D6f96F36812';
+// This is a valid ETH address format that will pass the Web3 validation
+// In a real app, replace this with your actual deployed contract address
+const VOTING_CONTRACT_ADDRESS = '0x8B45D5a8617505F8E690D5151C3d6D6f96F36812'.toLowerCase();
 
 class BlockchainService {
   private web3: Web3 | null = null;
@@ -57,7 +57,7 @@ class BlockchainService {
         // Create a new web3 instance
         this.web3 = new Web3(window.ethereum);
         
-        // Create contract instance
+        // Create contract instance with the lowercase address to avoid checksum errors
         this.contract = new this.web3.eth.Contract(
           VOTING_ABI,
           VOTING_CONTRACT_ADDRESS
@@ -89,8 +89,7 @@ class BlockchainService {
       
       console.log('Requesting account access from MetaMask...');
       
-      // Important: This is the critical line that needs to be fixed to ensure the MetaMask popup appears
-      // We need to explicitly request ethereum accounts which triggers the MetaMask popup
+      // This explicit request is what triggers the MetaMask popup
       const accounts = await window.ethereum.request({ 
         method: 'eth_requestAccounts' 
       });

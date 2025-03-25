@@ -1,4 +1,3 @@
-
 import { createContext, useContext, useState, ReactNode } from 'react';
 import { castVoteInDb, fetchVotes } from '@/services/voteService';
 import { Vote } from '@/types/votingTypes';
@@ -38,21 +37,29 @@ export const VotesProvider = ({ children, onVoteCast }: { children: ReactNode, o
       let transactionHash = null;
       
       try {
-        // Initialize blockchain service and request account access
-        // This is the key part that triggers MetaMask
+        // Check if MetaMask is installed
+        if (!window.ethereum) {
+          showToast.error(
+            'MetaMask not detected', 
+            'Please install MetaMask to cast your vote'
+          );
+          throw new Error('MetaMask not installed');
+        }
+        
+        // Initialize blockchain service
         const initialized = await blockchainService.init();
         if (!initialized) {
           throw new Error('Failed to initialize blockchain service');
         }
         
         console.log('Requesting MetaMask account access...');
-        // This should trigger the MetaMask popup to appear
+        // This explicitly triggers the MetaMask popup
         const account = await blockchainService.requestAccount();
         
         if (!account) {
           showToast.error(
-            'MetaMask not connected', 
-            'Please connect your MetaMask wallet to cast your vote'
+            'Failed to connect wallet', 
+            'Please make sure MetaMask is installed and unlocked'
           );
           throw new Error('MetaMask not connected');
         }
@@ -79,6 +86,13 @@ export const VotesProvider = ({ children, onVoteCast }: { children: ReactNode, o
             'Transaction rejected', 
             'You rejected the transaction in MetaMask'
           );
+          throw blockchainError;
+        }
+        
+        // If MetaMask is not installed or not connected
+        if (blockchainError.message && 
+            (blockchainError.message.includes('MetaMask not installed') || 
+             blockchainError.message.includes('MetaMask not connected'))) {
           throw blockchainError;
         }
         
