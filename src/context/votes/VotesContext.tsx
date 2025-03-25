@@ -39,12 +39,14 @@ export const VotesProvider = ({ children, onVoteCast }: { children: ReactNode, o
       
       try {
         // Initialize blockchain service and request account access
+        // This is the key part that triggers MetaMask
         const initialized = await blockchainService.init();
         if (!initialized) {
           throw new Error('Failed to initialize blockchain service');
         }
         
         console.log('Requesting MetaMask account access...');
+        // This should trigger the MetaMask popup to appear
         const account = await blockchainService.requestAccount();
         
         if (!account) {

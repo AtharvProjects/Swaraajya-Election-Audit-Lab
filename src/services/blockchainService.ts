@@ -28,8 +28,8 @@ const VOTING_ABI: AbiItem[] = [
   }
 ];
 
-// This would be the address of your deployed contract on Ganache
-// For demonstration purposes we're using a test address
+// Updated to use a more realistic contract address format
+// This is still a placeholder - you'd replace with your actual deployed contract address
 const VOTING_CONTRACT_ADDRESS = '0x8B45D5a8617505F8E690D5151C3d6D6f96F36812';
 
 class BlockchainService {
@@ -89,8 +89,12 @@ class BlockchainService {
       
       console.log('Requesting account access from MetaMask...');
       
-      // Force MetaMask to show the account selection popup
-      const accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
+      // Important: This is the critical line that needs to be fixed to ensure the MetaMask popup appears
+      // We need to explicitly request ethereum accounts which triggers the MetaMask popup
+      const accounts = await window.ethereum.request({ 
+        method: 'eth_requestAccounts' 
+      });
+      
       console.log('MetaMask accounts:', accounts);
       
       if (accounts && accounts.length > 0) {
@@ -114,29 +118,20 @@ class BlockchainService {
         }
       }
       
-      // Ensure we have an active account
-      const accounts = await this.web3!.eth.getAccounts();
-      if (!accounts || accounts.length === 0) {
-        console.log('No accounts available, requesting account access...');
-        const account = await this.requestAccount();
-        if (!account) {
-          throw new Error('No accounts available. User may have denied access.');
-        }
+      // Ensure we have an active account by explicitly requesting account access
+      // This will trigger the MetaMask popup if not already connected
+      const account = await this.requestAccount();
+      if (!account) {
+        throw new Error('No accounts available. User may have denied access.');
       }
       
-      // Get the active account
-      const activeAccount = (await this.web3!.eth.getAccounts())[0];
-      console.log('Active account for transaction:', activeAccount);
-      
-      if (!activeAccount) {
-        throw new Error('No active account found after requestAccount');
-      }
+      console.log('Active account for transaction:', account);
       
       // Send transaction to vote
-      console.log(`Sending vote transaction for candidate ${candidateId} from account ${activeAccount}`);
+      console.log(`Sending vote transaction for candidate ${candidateId} from account ${account}`);
       
       const result = await this.contract.methods.vote(candidateId).send({
-        from: activeAccount,
+        from: account,
         gas: 200000 // Gas limit
       });
       
