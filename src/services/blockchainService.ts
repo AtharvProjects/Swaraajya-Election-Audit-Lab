@@ -89,7 +89,8 @@ class BlockchainService {
       
       console.log('Requesting account access from MetaMask...');
       
-      // This explicit request is what triggers the MetaMask popup
+      // Explicitly request accounts to trigger the MetaMask popup
+      // This line is crucial - it's what makes the MetaMask popup appear
       const accounts = await window.ethereum.request({ 
         method: 'eth_requestAccounts' 
       });

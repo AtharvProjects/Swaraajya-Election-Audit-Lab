@@ -102,6 +102,18 @@ const CastVote = () => {
     
     setIsSubmitting(true);
     try {
+      // Ensure MetaMask is connected before proceeding
+      if (!walletConnected) {
+        await connectWallet();
+        if (!walletAddress) {
+          throw new Error('Wallet connection required');
+        }
+      }
+      
+      // Force a MetaMask popup by explicitly requesting accounts again
+      // This ensures the transaction context is fresh
+      await window.ethereum.request({ method: 'eth_requestAccounts' });
+      
       await castVote(currentVoter.id, selectedCandidate);
       setIsCompleted(true);
       setIsSubmitting(false);
@@ -112,10 +124,10 @@ const CastVote = () => {
         navigate('/voter-dashboard');
       }, 3000);
       
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error casting vote:', error);
       toast.error('Failed to cast vote', {
-        description: 'Please try again or contact support if the problem persists.',
+        description: error.message || 'Please try again or contact support if the problem persists.',
       });
       setIsSubmitting(false);
     }

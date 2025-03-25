@@ -21,23 +21,19 @@ export const VotesProvider = ({ children, onVoteCast }: { children: ReactNode, o
     try {
       const votesData = await fetchVotes();
       setVotes(votesData.map(mapDbVoteToClient));
-      // Return void instead of votesData to match interface
     } catch (error) {
       console.error('Error loading votes:', error);
       throw error;
     }
   };
 
-  // Vote operations
   const castVote = async (voterId: string, candidateId: string) => {
     try {
       console.log('Attempting to cast vote with blockchain...');
       
-      // First try to cast the vote on the blockchain
       let transactionHash = null;
       
       try {
-        // Check if MetaMask is installed
         if (!window.ethereum) {
           showToast.error(
             'MetaMask not detected', 
@@ -46,14 +42,14 @@ export const VotesProvider = ({ children, onVoteCast }: { children: ReactNode, o
           throw new Error('MetaMask not installed');
         }
         
-        // Initialize blockchain service
         const initialized = await blockchainService.init();
         if (!initialized) {
           throw new Error('Failed to initialize blockchain service');
         }
         
         console.log('Requesting MetaMask account access...');
-        // This explicitly triggers the MetaMask popup
+        await window.ethereum.request({ method: 'eth_requestAccounts' });
+        
         const account = await blockchainService.requestAccount();
         
         if (!account) {
@@ -64,7 +60,6 @@ export const VotesProvider = ({ children, onVoteCast }: { children: ReactNode, o
           throw new Error('MetaMask not connected');
         }
         
-        // Cast vote on blockchain
         console.log(`Casting vote on blockchain for candidate ${candidateId}`);
         transactionHash = await blockchainService.castVote(candidateId);
         console.log('Vote cast on blockchain, transaction hash:', transactionHash);
@@ -80,7 +75,6 @@ export const VotesProvider = ({ children, onVoteCast }: { children: ReactNode, o
       } catch (blockchainError: any) {
         console.error('Blockchain voting error:', blockchainError);
         
-        // If user rejected transaction in MetaMask, stop the voting process
         if (blockchainError.message && blockchainError.message.includes('User denied')) {
           showToast.error(
             'Transaction rejected', 
@@ -89,33 +83,27 @@ export const VotesProvider = ({ children, onVoteCast }: { children: ReactNode, o
           throw blockchainError;
         }
         
-        // If MetaMask is not installed or not connected
         if (blockchainError.message && 
             (blockchainError.message.includes('MetaMask not installed') || 
              blockchainError.message.includes('MetaMask not connected'))) {
           throw blockchainError;
         }
         
-        // For other blockchain errors, show a warning but continue with database voting
         showToast.warning(
           'Blockchain voting unavailable', 
           'Falling back to database storage for your vote'
         );
         
-        // Continue with database voting even if blockchain voting fails
         console.log('Continuing with database voting after blockchain error');
       }
       
-      // Create a hash for the vote (use blockchain hash if available)
       const hash = transactionHash || Math.random().toString(36).substring(2, 15);
       
       const newDbVote = await castVoteInDb(voterId, candidateId, hash);
       const newVote = mapDbVoteToClient(newDbVote);
       
-      // Update local state for votes
       setVotes(prev => [...prev, newVote]);
       
-      // Notify parent about vote cast event
       if (onVoteCast) {
         console.log(`Calling onVoteCast callback for voter ${voterId}`);
         await onVoteCast(voterId);
@@ -132,12 +120,10 @@ export const VotesProvider = ({ children, onVoteCast }: { children: ReactNode, o
   const getVotesByParty = (candidates: Array<{id: string, partyId: string}>, parties: Array<{id: string}>) => {
     const votesByParty: Record<string, number> = {};
     
-    // Initialize with all parties set to 0 votes
     parties.forEach(party => {
       votesByParty[party.id] = 0;
     });
     
-    // Count votes by party
     votes.forEach(vote => {
       const candidate = candidates.find(c => c.id === vote.candidateId);
       if (candidate) {
