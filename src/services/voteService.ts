@@ -2,8 +2,8 @@
 import { supabase, Vote } from '@/lib/supabase';
 import { showToast } from '@/utils/toastUtils';
 
-export const castVoteInDb = async (voterId: string, candidateId: string, hash: string): Promise<Vote> => {
-  console.log('Casting vote in DB:', { voterId, candidateId, hash });
+export const castVoteInDb = async (voterId: string, candidateId: string, hash: string, blockchainTxHash?: string | null): Promise<Vote> => {
+  console.log('Casting vote in DB:', { voterId, candidateId, hash, blockchainTxHash });
   try {
     // First update voter's status
     const { error: voterError } = await supabase
@@ -23,6 +23,7 @@ export const castVoteInDb = async (voterId: string, candidateId: string, hash: s
         voter_id: voterId,
         candidate_id: candidateId,
         hash: hash,
+        blockchain_tx_hash: blockchainTxHash,
         timestamp: new Date().toISOString()
       }])
       .select()

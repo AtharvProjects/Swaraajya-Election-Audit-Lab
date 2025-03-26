@@ -4,6 +4,7 @@ import { castVoteInDb, fetchVotes } from '@/services/voteService';
 import { Vote } from '@/types/votingTypes';
 import { mapDbVoteToClient } from '@/utils/entityMappers';
 import { showToast } from '@/utils/toastUtils';
+import blockchainService from '@/services/blockchainService';
 
 export interface VotesContextType {
   votes: Vote[];
@@ -34,7 +35,27 @@ export const VotesProvider = ({ children, onVoteCast }: { children: ReactNode, o
       // Generate a simple hash for vote transaction ID
       const hash = Math.random().toString(36).substring(2, 15);
       
-      const newDbVote = await castVoteInDb(voterId, candidateId, hash);
+      // Try to cast vote on blockchain first if service is initialized
+      let blockchainTxHash = null;
+      if (blockchainService.isInitialized()) {
+        try {
+          console.log("Attempting to cast vote on blockchain...");
+          blockchainTxHash = await blockchainService.castVote(candidateId);
+          console.log("Blockchain vote cast successful with hash:", blockchainTxHash);
+        } catch (blockchainError) {
+          console.error("Blockchain voting failed:", blockchainError);
+          // We continue with database storage even if blockchain fails
+          showToast.warning(
+            'Blockchain transaction failed', 
+            'Vote will be recorded in database only'
+          );
+        }
+      } else {
+        console.log("Blockchain service not initialized, skipping blockchain vote");
+      }
+      
+      // Store vote in database
+      const newDbVote = await castVoteInDb(voterId, candidateId, hash, blockchainTxHash);
       const newVote = mapDbVoteToClient(newDbVote);
       
       setVotes(prev => [...prev, newVote]);
@@ -46,7 +67,7 @@ export const VotesProvider = ({ children, onVoteCast }: { children: ReactNode, o
       
       showToast.success(
         'Vote cast successfully', 
-        'Your vote has been recorded'
+        blockchainTxHash ? 'Your vote has been recorded on blockchain and in database' : 'Your vote has been recorded in database'
       );
       
     } catch (error) {
