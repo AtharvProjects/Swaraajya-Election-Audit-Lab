@@ -1,7 +1,7 @@
 
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { VoteIcon, InfoIcon, UsersIcon, FlagIcon, BarChart3Icon, AlertTriangleIcon, Wallet } from 'lucide-react';
+import { VoteIcon, InfoIcon, UsersIcon, FlagIcon, BarChart3Icon, AlertTriangleIcon } from 'lucide-react';
 import Header from '@/components/Header';
 import Sidebar from '@/components/Sidebar';
 import DashboardCard from '@/components/DashboardCard';
@@ -15,12 +15,9 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import blockchainService from '@/services/blockchainService';
 
 const VoterDashboard = () => {
   const { parties, candidates, votes, voters, isElectionStarted } = useVoting();
-  const [walletConnected, setWalletConnected] = useState(false);
-  const [walletAddress, setWalletAddress] = useState<string | null>(null);
   
   // In a real app, you would fetch the current user/voter info
   const [currentVoter, setCurrentVoter] = useState({
@@ -42,58 +39,6 @@ const VoterDashboard = () => {
     }
   }, [voters, currentVoter.id]);
   
-  // Check wallet connection status
-  useEffect(() => {
-    const checkWallet = async () => {
-      try {
-        if (await blockchainService.init()) {
-          const accounts = await window.ethereum.request({ method: 'eth_accounts' });
-          if (accounts && accounts.length > 0) {
-            setWalletAddress(accounts[0]);
-            setWalletConnected(true);
-          }
-        }
-      } catch (error) {
-        console.error("Error checking wallet:", error);
-      }
-    };
-    
-    checkWallet();
-    
-    // Listen for account changes
-    if (window.ethereum) {
-      window.ethereum.on('accountsChanged', (accounts: string[]) => {
-        if (accounts.length > 0) {
-          setWalletAddress(accounts[0]);
-          setWalletConnected(true);
-        } else {
-          setWalletAddress(null);
-          setWalletConnected(false);
-        }
-      });
-    }
-    
-    return () => {
-      // Clean up listeners
-      if (window.ethereum) {
-        window.ethereum.removeAllListeners('accountsChanged');
-      }
-    };
-  }, []);
-  
-  const connectWallet = async () => {
-    try {
-      await blockchainService.init();
-      const account = await blockchainService.requestAccount();
-      if (account) {
-        setWalletAddress(account);
-        setWalletConnected(true);
-      }
-    } catch (error) {
-      console.error("Error connecting wallet:", error);
-    }
-  };
-  
   return (
     <div className="flex h-screen bg-background">
       <Sidebar isAdmin={false} />
@@ -105,27 +50,6 @@ const VoterDashboard = () => {
           <div className="max-w-7xl mx-auto">
             <div className="flex justify-between items-center mb-8">
               <h1 className="text-3xl font-bold">Voter Dashboard</h1>
-              
-              {/* Wallet connection status */}
-              <div>
-                {walletConnected ? (
-                  <div className="flex items-center gap-2 bg-green-50 text-green-700 px-3 py-2 rounded-lg">
-                    <Wallet className="h-4 w-4" />
-                    <span className="text-sm font-medium">
-                      {walletAddress?.substring(0, 6)}...{walletAddress?.substring(walletAddress?.length - 4)}
-                    </span>
-                  </div>
-                ) : (
-                  <Button 
-                    variant="outline" 
-                    className="flex items-center gap-2"
-                    onClick={connectWallet}
-                  >
-                    <Wallet className="h-4 w-4" />
-                    Connect Wallet
-                  </Button>
-                )}
-              </div>
             </div>
             
             {/* Election status alert */}
@@ -251,7 +175,6 @@ const VoterDashboard = () => {
               </CardHeader>
               <CardContent>
                 <ol className="list-decimal pl-5 space-y-2">
-                  <li>Connect your MetaMask wallet using the button at the top</li>
                   <li>Click on the "Cast Your Vote" button above</li>
                   <li>Browse through the list of candidates from different parties</li>
                   <li>Select your preferred candidate by clicking on their card</li>

@@ -1,13 +1,12 @@
 
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { CheckCircle2, AlertTriangle, Wallet } from 'lucide-react';
+import { CheckCircle2, AlertTriangle } from 'lucide-react';
 import Header from '@/components/Header';
 import Sidebar from '@/components/Sidebar';
 import { useVoting } from '@/context/useVoting';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
-import blockchainService from '@/services/blockchainService';
 
 const CastVote = () => {
   const navigate = useNavigate();
@@ -22,37 +21,9 @@ const CastVote = () => {
   
   const [selectedCandidate, setSelectedCandidate] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [walletConnected, setWalletConnected] = useState(false);
-  const [walletAddress, setWalletAddress] = useState<string | null>(null);
   
   // In a real app, you would get the current voter from authentication
   const currentVoter = voters.find(v => v.id === "voter-01");
-  
-  // Try to connect to MetaMask on load
-  useEffect(() => {
-    const checkWalletConnection = async () => {
-      try {
-        if (await blockchainService.init()) {
-          // Force MetaMask to prompt for connection
-          await window.ethereum.request({ 
-            method: 'eth_requestAccounts',
-            params: [] 
-          });
-          
-          const account = await blockchainService.requestAccount();
-          if (account) {
-            setWalletAddress(account);
-            setWalletConnected(true);
-            console.log('Wallet connected:', account);
-          }
-        }
-      } catch (error) {
-        console.error('Error connecting to wallet:', error);
-      }
-    };
-    
-    checkWalletConnection();
-  }, []);
   
   // Check if the user has already voted or if election hasn't started
   useEffect(() => {
@@ -74,59 +45,11 @@ const CastVote = () => {
     setSelectedCandidate(candidateId);
   };
   
-  const connectWallet = async () => {
-    try {
-      await blockchainService.init();
-      
-      // Force MetaMask popup with explicit parameters
-      await window.ethereum.request({ 
-        method: 'eth_requestAccounts',
-        params: [] 
-      });
-      
-      // Add delay to ensure MetaMask has time to process
-      await new Promise(resolve => setTimeout(resolve, 300));
-      
-      const account = await blockchainService.requestAccount();
-      if (account) {
-        setWalletAddress(account);
-        setWalletConnected(true);
-        toast.success('Wallet connected successfully', {
-          description: `Connected to ${account.substring(0, 6)}...${account.substring(account.length - 4)}`
-        });
-      }
-    } catch (error) {
-      console.error('Error connecting wallet:', error);
-      toast.error('Failed to connect wallet', {
-        description: 'Please make sure MetaMask is installed and unlocked'
-      });
-    }
-  };
-  
   const handleVote = async () => {
     if (!selectedCandidate || !currentVoter) return;
     
     setIsSubmitting(true);
     try {
-      // Ensure MetaMask is connected before proceeding
-      if (!walletConnected) {
-        await connectWallet();
-        if (!walletAddress) {
-          throw new Error('Wallet connection required');
-        }
-      }
-      
-      console.log("Preparing to cast vote...");
-      
-      // Force a fresh MetaMask popup by explicitly requesting accounts with params
-      await window.ethereum.request({ 
-        method: 'eth_requestAccounts',
-        params: []
-      });
-      
-      // Add delay to ensure MetaMask has time to process
-      await new Promise(resolve => setTimeout(resolve, 500));
-      
       console.log(`Casting vote: voter=${currentVoter.id}, candidate=${selectedCandidate}`);
       await castVote(currentVoter.id, selectedCandidate);
       
@@ -165,34 +88,11 @@ const CastVote = () => {
         
         <main className="flex-1 overflow-y-auto p-6 animate-fade-in">
           <div className="max-w-7xl mx-auto">
-            <div className="mb-8 flex justify-between items-center">
-              <div>
-                <h1 className="text-3xl font-bold">Cast Your Vote</h1>
-                <p className="text-muted-foreground mt-2">
-                  Select the candidate you want to vote for.
-                </p>
-              </div>
-              
-              {/* Wallet connection status */}
-              <div>
-                {walletConnected ? (
-                  <div className="flex items-center gap-2 bg-green-50 text-green-700 px-3 py-2 rounded-lg">
-                    <Wallet className="h-4 w-4" />
-                    <span className="text-sm font-medium">
-                      {walletAddress?.substring(0, 6)}...{walletAddress?.substring(walletAddress.length - 4)}
-                    </span>
-                  </div>
-                ) : (
-                  <Button 
-                    variant="outline" 
-                    className="flex items-center gap-2"
-                    onClick={connectWallet}
-                  >
-                    <Wallet className="h-4 w-4" />
-                    Connect Wallet
-                  </Button>
-                )}
-              </div>
+            <div className="mb-8">
+              <h1 className="text-3xl font-bold">Cast Your Vote</h1>
+              <p className="text-muted-foreground mt-2">
+                Select the candidate you want to vote for.
+              </p>
             </div>
             
             {/* Candidates by Party */}
@@ -258,7 +158,7 @@ const CastVote = () => {
             {/* Bottom action bar */}
             <div className="sticky bottom-0 bg-background border-t p-4 flex justify-end">
               <Button
-                disabled={!selectedCandidate || !walletConnected || isSubmitting}
+                disabled={!selectedCandidate || isSubmitting}
                 onClick={handleVote}
                 className="px-8"
               >
