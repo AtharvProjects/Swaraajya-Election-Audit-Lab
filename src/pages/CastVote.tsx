@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { CheckCircle2, AlertTriangle, Wallet } from 'lucide-react';
@@ -5,14 +6,6 @@ import Header from '@/components/Header';
 import Sidebar from '@/components/Sidebar';
 import { useVoting } from '@/context/useVoting';
 import { Button } from '@/components/ui/button';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
 import { toast } from 'sonner';
 import blockchainService from '@/services/blockchainService';
 
@@ -28,9 +21,7 @@ const CastVote = () => {
   } = useVoting();
   
   const [selectedCandidate, setSelectedCandidate] = useState<string | null>(null);
-  const [isConfirmDialogOpen, setIsConfirmDialogOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isCompleted, setIsCompleted] = useState(false);
   const [walletConnected, setWalletConnected] = useState(false);
   const [walletAddress, setWalletAddress] = useState<string | null>(null);
   
@@ -112,7 +103,7 @@ const CastVote = () => {
     }
   };
   
-  const handleConfirmVote = async () => {
+  const handleVote = async () => {
     if (!selectedCandidate || !currentVoter) return;
     
     setIsSubmitting(true);
@@ -139,14 +130,13 @@ const CastVote = () => {
       console.log(`Casting vote: voter=${currentVoter.id}, candidate=${selectedCandidate}`);
       await castVote(currentVoter.id, selectedCandidate);
       
-      setIsCompleted(true);
       setIsSubmitting(false);
+      toast.success('Vote cast successfully');
       
-      // Close the dialog automatically after a short delay
+      // Navigate to dashboard after successful vote
       setTimeout(() => {
-        setIsConfirmDialogOpen(false);
         navigate('/voter-dashboard');
-      }, 3000);
+      }, 1500);
       
     } catch (error: any) {
       console.error('Error casting vote:', error);
@@ -205,217 +195,95 @@ const CastVote = () => {
               </div>
             </div>
             
-            {!isElectionStarted ? (
-              <div className="bg-amber-50 border border-amber-200 rounded-lg p-6 text-center">
-                <AlertTriangle className="h-12 w-12 text-amber-500 mx-auto mb-4" />
-                <h2 className="text-xl font-semibold text-amber-800 mb-2">Election Not Started</h2>
-                <p className="text-amber-700 mb-4">
-                  The election has not been started by the administrator yet. 
-                  Please check back later.
-                </p>
-                <Button 
-                  variant="outline" 
-                  onClick={() => navigate('/voter-dashboard')}
-                  className="mx-auto"
-                >
-                  Return to Dashboard
-                </Button>
-              </div>
-            ) : (
-              <>
-                {/* Blockchain explainer */}
-                <div className="mb-8 bg-blue-50 border border-blue-200 rounded-lg p-4">
-                  <div className="flex items-start gap-3">
-                    <Wallet className="h-5 w-5 text-blue-500 mt-0.5" />
-                    <div>
-                      <h3 className="font-medium text-blue-800 mb-1">Blockchain Voting Enabled</h3>
-                      <p className="text-blue-700 text-sm mb-2">
-                        This election uses blockchain technology to ensure vote integrity and transparency.
-                        Your vote will be stored securely on the blockchain.
-                      </p>
-                      {!walletConnected && (
-                        <Button size="sm" variant="outline" onClick={connectWallet} className="mt-1">
-                          Connect MetaMask
-                        </Button>
-                      )}
-                    </div>
-                  </div>
-                </div>
-                
-                {/* Candidates by Party */}
-                {Object.keys(candidatesByParty).map(partyId => {
-                  const party = getPartyById(partyId);
-                  if (!party) return null;
-                  
-                  return (
-                    <div key={partyId} className="mb-10">
-                      <div className="flex items-center mb-4">
-                        <div 
-                          className="w-8 h-8 rounded-full mr-3 flex items-center justify-center"
-                          style={{ backgroundColor: hashStringToColor(party.name) }}
-                        >
-                          <span className="text-white text-sm font-bold">
-                            {party.name.substring(0, 1)}
-                          </span>
-                        </div>
-                        <h2 className="text-xl font-semibold">{party.name}</h2>
-                      </div>
-                      
-                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                        {candidatesByParty[partyId].map(candidate => (
-                          <div 
-                            key={candidate.id}
-                            className={`
-                              border rounded-lg p-4 cursor-pointer transition-all
-                              ${selectedCandidate === candidate.id 
-                                ? 'border-primary ring-2 ring-primary/30 bg-primary/5' 
-                                : 'hover:border-primary/50 hover:bg-background'}
-                            `}
-                            onClick={() => handleCandidateSelect(candidate.id)}
-                          >
-                            <div className="flex justify-between items-start">
-                              <div className="flex-1">
-                                <h3 className="font-semibold text-lg">{candidate.name}</h3>
-                                <p className="text-sm text-muted-foreground">{party.name}</p>
-                              </div>
-                              {candidate.imageUrl && (
-                                <div className="w-16 h-16 rounded-full overflow-hidden border">
-                                  <img 
-                                    src={candidate.imageUrl} 
-                                    alt={candidate.name}
-                                    className="w-full h-full object-cover"
-                                  />
-                                </div>
-                              )}
-                            </div>
-                            
-                            {selectedCandidate === candidate.id && (
-                              <div className="mt-4 pt-4 border-t flex items-center text-primary">
-                                <CheckCircle2 className="h-4 w-4 mr-2" />
-                                <span className="text-sm font-medium">Selected</span>
-                              </div>
-                            )}
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  );
-                })}
-                
-                {/* Bottom action bar */}
-                <div className="sticky bottom-0 bg-background border-t p-4 flex justify-between items-center">
+            {/* Blockchain explainer */}
+            <div className="mb-8 bg-blue-50 border border-blue-200 rounded-lg p-4">
+              <div className="flex items-start gap-3">
+                <Wallet className="h-5 w-5 text-blue-500 mt-0.5" />
+                <div>
+                  <h3 className="font-medium text-blue-800 mb-1">Blockchain Voting Enabled</h3>
+                  <p className="text-blue-700 text-sm mb-2">
+                    This election uses blockchain technology to ensure vote integrity and transparency.
+                    Your vote will be stored securely on the blockchain.
+                  </p>
                   {!walletConnected && (
-                    <Button variant="outline" onClick={connectWallet}>
-                      <Wallet className="h-4 w-4 mr-2" />
-                      Connect Wallet
+                    <Button size="sm" variant="outline" onClick={connectWallet} className="mt-1">
+                      Connect MetaMask
                     </Button>
                   )}
-                  
-                  <div className={`flex justify-${walletConnected ? 'end' : 'end'} flex-1`}>
-                    <Button
-                      disabled={!selectedCandidate || !walletConnected}
-                      onClick={() => setIsConfirmDialogOpen(true)}
-                    >
-                      Continue to Confirm Vote
-                    </Button>
-                  </div>
                 </div>
-                
-                {/* Confirmation Dialog */}
-                <Dialog open={isConfirmDialogOpen} onOpenChange={setIsConfirmDialogOpen}>
-                  <DialogContent>
-                    <DialogHeader>
-                      <DialogTitle>Confirm Your Vote</DialogTitle>
-                      <DialogDescription>
-                        Please review your selection before submitting your vote.
-                        This action cannot be undone.
-                      </DialogDescription>
-                    </DialogHeader>
-                    
-                    {selectedCandidate && (
-                      <div className="py-4">
-                        {isCompleted ? (
-                          <div className="text-center py-6">
-                            <CheckCircle2 className="h-12 w-12 text-green-500 mx-auto mb-4" />
-                            <h3 className="text-xl font-semibold mb-2">Vote Cast Successfully!</h3>
-                            <p className="text-muted-foreground">
-                              Your vote has been securely recorded on the blockchain.
-                              Redirecting you to the dashboard...
-                            </p>
+              </div>
+            </div>
+            
+            {/* Candidates by Party */}
+            {Object.keys(candidatesByParty).map(partyId => {
+              const party = getPartyById(partyId);
+              if (!party) return null;
+              
+              return (
+                <div key={partyId} className="mb-10">
+                  <div className="flex items-center mb-4">
+                    <div 
+                      className="w-8 h-8 rounded-full mr-3 flex items-center justify-center"
+                      style={{ backgroundColor: hashStringToColor(party.name) }}
+                    >
+                      <span className="text-white text-sm font-bold">
+                        {party.name.substring(0, 1)}
+                      </span>
+                    </div>
+                    <h2 className="text-xl font-semibold">{party.name}</h2>
+                  </div>
+                  
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    {candidatesByParty[partyId].map(candidate => (
+                      <div 
+                        key={candidate.id}
+                        className={`
+                          border rounded-lg p-4 cursor-pointer transition-all
+                          ${selectedCandidate === candidate.id 
+                            ? 'border-primary ring-2 ring-primary/30 bg-primary/5' 
+                            : 'hover:border-primary/50 hover:bg-background'}
+                        `}
+                        onClick={() => handleCandidateSelect(candidate.id)}
+                      >
+                        <div className="flex justify-between items-start">
+                          <div className="flex-1">
+                            <h3 className="font-semibold text-lg">{candidate.name}</h3>
+                            <p className="text-sm text-muted-foreground">{party.name}</p>
                           </div>
-                        ) : (
-                          <>
-                            <div className="mb-4 p-4 bg-secondary/50 rounded-lg">
-                              {(() => {
-                                const candidate = candidates.find(c => c.id === selectedCandidate);
-                                const party = candidate ? getPartyById(candidate.partyId) : undefined;
-                                
-                                return (
-                                  <div className="flex items-center">
-                                    {candidate?.imageUrl && (
-                                      <div className="w-12 h-12 rounded-full overflow-hidden border mr-4">
-                                        <img 
-                                          src={candidate.imageUrl} 
-                                          alt={candidate.name || "Candidate"}
-                                          className="w-full h-full object-cover"
-                                        />
-                                      </div>
-                                    )}
-                                    <div>
-                                      <h3 className="font-medium">{candidate?.name}</h3>
-                                      <p className="text-sm text-muted-foreground">{party?.name}</p>
-                                    </div>
-                                  </div>
-                                );
-                              })()}
+                          {candidate.imageUrl && (
+                            <div className="w-16 h-16 rounded-full overflow-hidden border">
+                              <img 
+                                src={candidate.imageUrl} 
+                                alt={candidate.name}
+                                className="w-full h-full object-cover"
+                              />
                             </div>
-                            
-                            <div className="mb-4 p-4 bg-blue-50 rounded-lg border border-blue-100">
-                              <p className="text-sm text-blue-800 mb-2 font-medium">
-                                Blockchain Transaction Information
-                              </p>
-                              <p className="text-xs text-blue-700">
-                                Your vote will be sent as a transaction to the blockchain using MetaMask.
-                                You'll need to confirm this transaction in the MetaMask popup.
-                              </p>
-                              {walletConnected && (
-                                <p className="text-xs text-blue-700 mt-2">
-                                  Connected wallet: {walletAddress?.substring(0, 6)}...{walletAddress?.substring(walletAddress.length - 4)}
-                                </p>
-                              )}
-                            </div>
-                            
-                            <p className="text-amber-600 text-sm mb-4">
-                              Warning: Once submitted, your vote cannot be changed, and you won't be able to vote again in this election.
-                            </p>
-                          </>
+                          )}
+                        </div>
+                        
+                        {selectedCandidate === candidate.id && (
+                          <div className="mt-4 pt-4 border-t flex items-center text-primary">
+                            <CheckCircle2 className="h-4 w-4 mr-2" />
+                            <span className="text-sm font-medium">Selected</span>
+                          </div>
                         )}
                       </div>
-                    )}
-                    
-                    <DialogFooter>
-                      {!isCompleted && (
-                        <>
-                          <Button 
-                            variant="outline" 
-                            onClick={() => setIsConfirmDialogOpen(false)}
-                            disabled={isSubmitting}
-                          >
-                            Go Back
-                          </Button>
-                          <Button 
-                            onClick={handleConfirmVote}
-                            disabled={isSubmitting || !selectedCandidate || !walletConnected}
-                          >
-                            {isSubmitting ? 'Submitting...' : 'Submit Vote'}
-                          </Button>
-                        </>
-                      )}
-                    </DialogFooter>
-                  </DialogContent>
-                </Dialog>
-              </>
-            )}
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
+            
+            {/* Bottom action bar */}
+            <div className="sticky bottom-0 bg-background border-t p-4 flex justify-end">
+              <Button
+                disabled={!selectedCandidate || !walletConnected || isSubmitting}
+                onClick={handleVote}
+                className="px-8"
+              >
+                {isSubmitting ? 'Casting Vote...' : 'Cast Vote'}
+              </Button>
+            </div>
           </div>
         </main>
       </div>
