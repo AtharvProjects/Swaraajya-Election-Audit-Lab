@@ -10,27 +10,43 @@ This guide provides instructions on how to properly set up the blockchain integr
 3. Deploy the voting smart contract to your chosen network
 4. Have some test ETH in your MetaMask wallet for gas fees
 
-## Contract Implementation
+## Local Blockchain Setup with Ganache
 
-The application is configured to work with a voting smart contract at address: `0xdc9cb6BD84A8BaA955651D2a7D44aDbeE7eA964f`
+1. **Install Ganache**:
+   - Download and install [Ganache](https://trufflesuite.com/ganache/)
+   - Launch and create a new workspace
+   - Note the RPC Server URL (typically `HTTP://127.0.0.1:7545`)
+   - Note the Network ID (typically `5777` or `1337`)
 
-### Smart Contract Interface
+2. **Configure MetaMask for Ganache**:
+   - Add a new network in MetaMask with these details:
+     - Network Name: `Ganache Local`
+     - New RPC URL: `http://127.0.0.1:7545`
+     - Chain ID: `1337` (or match Ganache's value)
+     - Currency Symbol: `ETH`
+   - Import a Ganache account to MetaMask:
+     - In Ganache, click the key icon next to an account
+     - Copy the private key
+     - In MetaMask: click account icon → Import Account → paste key
 
-The contract implements the following key functions:
+3. **Install Development Tools**:
+   ```bash
+   npm install -g truffle
+   ```
 
-- `vote(uint256 _candidateId)`: Casts a vote for a specific candidate
-- `hasVoted(address _voter)`: Checks if an address has already voted
-- `getTotalVotes()`: Returns the total number of votes cast
-- `getCandidate(uint256 _candidateId)`: Returns details about a specific candidate
+## Smart Contract Deployment
+
+Refer to the main README.md file for detailed instructions on deploying the smart contract using Truffle.
 
 ## Configuration Steps
 
-1. **Connect to the correct network**:
-   - Open MetaMask
-   - Select the network where your contract is deployed
-   - If using a custom network, add it using the RPC URL and Chain ID
+After deploying the contract:
 
-2. **Test your connection**:
+1. **Update Contract Address**:
+   - Note the deployed contract address from Truffle
+   - Update it in `src/services/blockchainService.ts`
+
+2. **Test Your Connection**:
    - Ensure your MetaMask wallet is unlocked
    - Verify you have sufficient ETH for gas fees
    - Try a test transaction to confirm network connectivity
@@ -49,18 +65,4 @@ If MetaMask is not opening when voting:
 4. Ensure your browser allows popups from the application
 5. Try a different browser if issues persist
 
-## Extending the Integration
-
-To extend the blockchain integration beyond voting:
-
-1. Add new methods to the BlockchainService class in `src/services/blockchainService.ts`
-2. Update smart contract functions as needed
-3. Implement additional UI components for new blockchain interactions
-
-## Development Notes
-
-When testing locally:
-
-- Consider using Ganache or Hardhat for a local blockchain
-- Update the contract address to your locally deployed contract
-- Use lower gas fees for testing purposes
+For more detailed setup instructions and advanced blockchain integration options, please refer to the main README file.

@@ -195,25 +195,6 @@ const CastVote = () => {
               </div>
             </div>
             
-            {/* Blockchain explainer */}
-            <div className="mb-8 bg-blue-50 border border-blue-200 rounded-lg p-4">
-              <div className="flex items-start gap-3">
-                <Wallet className="h-5 w-5 text-blue-500 mt-0.5" />
-                <div>
-                  <h3 className="font-medium text-blue-800 mb-1">Blockchain Voting Enabled</h3>
-                  <p className="text-blue-700 text-sm mb-2">
-                    This election uses blockchain technology to ensure vote integrity and transparency.
-                    Your vote will be stored securely on the blockchain.
-                  </p>
-                  {!walletConnected && (
-                    <Button size="sm" variant="outline" onClick={connectWallet} className="mt-1">
-                      Connect MetaMask
-                    </Button>
-                  )}
-                </div>
-              </div>
-            </div>
-            
             {/* Candidates by Party */}
             {Object.keys(candidatesByParty).map(partyId => {
               const party = getPartyById(partyId);

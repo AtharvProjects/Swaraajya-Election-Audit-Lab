@@ -1,253 +1,140 @@
 
 # BlockVote Blockchain Implementation Guide
 
-This guide provides detailed instructions for implementing the blockchain voting functionality in BlockVote using Ganache (local blockchain) and MetaMask.
+This document provides technical references for developers who want to extend the blockchain implementation in BlockVote.
 
-## Prerequisites
+## Smart Contract Interface
 
-Before beginning, ensure you have:
+The voting contract implements the following core functions:
 
-- [Node.js](https://nodejs.org/) (v16 or later)
-- [Ganache](https://trufflesuite.com/ganache/) - Local blockchain for development
-- [MetaMask](https://metamask.io/) - Browser extension wallet
-- [Truffle](https://trufflesuite.com/truffle/) - Development framework for Ethereum
+```solidity
+// Cast a vote for a candidate
+function vote(uint256 _candidateId) public;
 
-## Step 1: Install Development Tools
+// Check if an address has already voted
+function hasVoted(address _voter) public view returns (bool);
 
-```bash
-# Install Truffle globally
-npm install -g truffle
+// Get the total number of votes cast
+function getTotalVotes() public view returns (uint256);
 
-# Install project dependencies
-npm install web3 @truffle/contract
+// Get details about a specific candidate
+function getCandidate(uint256 _candidateId) public view returns (uint, string memory, string memory, uint);
+
+// Get the total number of candidates
+function getCandidatesCount() public view returns (uint256);
 ```
 
-## Step 2: Set Up Ganache
+## Web3 Integration
 
-1. **Download and Install Ganache**
-   - Visit [Ganache](https://trufflesuite.com/ganache/) and download the version for your operating system
-   - Install and launch Ganache
+The application uses Web3.js to interact with the blockchain. The key components are:
 
-2. **Create a New Workspace**
-   - Click "New Workspace"
-   - Give it a name (e.g., "BlockVote")
-   - Under "Server" tab, ensure it runs at `HTTP://127.0.0.1:7545` (default port)
-   - Click "Save Workspace"
+1. **BlockchainService** (`src/services/blockchainService.ts`):
+   - Manages the connection to MetaMask
+   - Handles contract interactions
+   - Provides methods for voting and querying blockchain data
 
-3. **Note Important Information**
-   - You'll see 10 test accounts with 100 ETH each
-   - Note the RPC Server address (typically `HTTP://127.0.0.1:7545`)
-   - The Network ID (typically `5777` or `1337`)
-
-## Step 3: Set Up MetaMask
-
-1. **Install MetaMask Extension**
-   - Add MetaMask to your browser from [metamask.io](https://metamask.io/)
-   - Create a new wallet following the prompts
-
-2. **Connect MetaMask to Ganache**
-   - Click the network dropdown at the top of MetaMask
-   - Select "Add Network" or "Add Network manually"
-   - Fill in the details:
-     - Network Name: `Ganache Local`
-     - New RPC URL: `http://127.0.0.1:7545` (from Ganache)
-     - Chain ID: `1337` (or match what Ganache shows)
-     - Currency Symbol: `ETH`
-   - Click "Save"
-
-3. **Import a Ganache Account to MetaMask**
-   - In Ganache, click the key icon next to an account to view its private key
-   - In MetaMask, click your account icon > "Import Account"
-   - Paste the private key and click "Import"
-
-## Step 4: Create the Smart Contract
-
-1. **Initialize a Truffle Project**
-   ```bash
-   # Create a directory for your smart contracts
-   mkdir -p blockchain/contracts
-   cd blockchain
-   
-   # Initialize a new Truffle project
-   truffle init
+2. **Contract Initialization**:
+   ```typescript
+   this.web3 = new Web3(window.ethereum);
+   this.contract = new this.web3.eth.Contract(
+     VOTING_ABI,
+     VOTING_CONTRACT_ADDRESS
+   );
    ```
 
-2. **Create the Voting Contract**
-   Create a file `contracts/Voting.sol`:
-
-   ```solidity
-   // SPDX-License-Identifier: MIT
-   pragma solidity ^0.8.0;
-
-   contract Voting {
-       // Struct for candidate data
-       struct Candidate {
-           uint id;
-           string name;
-           string party;
-           uint voteCount;
-       }
-
-       // Store accounts that have voted
-       mapping(address => bool) public voters;
-       
-       // Store Candidates
-       mapping(uint => Candidate) public candidates;
-       
-       // Store Candidates Count
-       uint public candidatesCount;
-       
-       // Store total votes
-       uint public totalVotes;
-       
-       // Event triggered when a vote is cast
-       event votedEvent(uint indexed _candidateId);
-
-       // Constructor to initialize candidates
-       constructor() {
-           addCandidate("John Smith", "Democratic Party");
-           addCandidate("Jane Doe", "Republican Party");
-           addCandidate("Alex Johnson", "Green Party");
-       }
-
-       // Add a candidate
-       function addCandidate(string memory _name, string memory _party) private {
-           candidatesCount++;
-           candidates[candidatesCount] = Candidate(candidatesCount, _name, _party, 0);
-       }
-
-       // Cast a vote
-       function vote(uint _candidateId) public {
-           // Check if voter hasn't voted before
-           require(!voters[msg.sender], "You have already voted");
-           
-           // Check if candidate exists
-           require(_candidateId > 0 && _candidateId <= candidatesCount, "Invalid candidate");
-
-           // Record that voter has voted
-           voters[msg.sender] = true;
-           
-           // Update candidate vote count
-           candidates[_candidateId].voteCount++;
-           
-           // Update total votes
-           totalVotes++;
-           
-           // Trigger voted event
-           emit votedEvent(_candidateId);
-       }
+3. **Wallet Connection**:
+   ```typescript
+   async requestAccount(): Promise<string | null> {
+     const accounts = await window.ethereum.request({ 
+       method: 'eth_requestAccounts',
+       params: [] 
+     });
+     return accounts[0];
    }
    ```
 
-3. **Configure Truffle**
-   Edit `truffle-config.js`:
-
-   ```javascript
-   module.exports = {
-     networks: {
-       development: {
-         host: "127.0.0.1",
-         port: 7545,
-         network_id: "*", // Match any network id
-       },
-     },
-     compilers: {
-       solc: {
-         version: "0.8.17",
-       },
-     },
-   };
-   ```
-
-## Step 5: Compile and Deploy the Contract
-
-1. **Compile the Contract**
-   ```bash
-   # In the blockchain directory
-   truffle compile
-   ```
-
-2. **Create a Migration Script**
-   Create a file `migrations/2_deploy_voting.js`:
-
-   ```javascript
-   const Voting = artifacts.require("Voting");
-
-   module.exports = function(deployer) {
-     deployer.deploy(Voting);
-   };
-   ```
-
-3. **Deploy to Ganache**
-   ```bash
-   # Make sure Ganache is running
-   truffle migrate --reset
-   ```
-
-4. **Note the Contract Address**
-   After deployment, Truffle will output the contract's address. Make a note of this address, it will look something like:
-   ```
-   > contract address:    0x5B38Da6a701c568545dCfcB03FcB875f56beddC4
-   ```
-
-## Step 6: Update BlockchainService
-
-1. **Update the Contract Address**
-   Edit `src/services/blockchainService.ts` and replace the contract address:
-
+4. **Vote Casting**:
    ```typescript
-   // Replace this with your deployed contract address
-   const VOTING_CONTRACT_ADDRESS = '0x5B38Da6a701c568545dCfcB03FcB875f56beddC4';
+   async castVote(candidateId: string): Promise<string | null> {
+     // Convert string ID to numeric ID
+     const numericCandidateId = parseInt(candidateId.replace('candidate-', ''), 10);
+     
+     // Get user account
+     const accounts = await this.web3!.eth.getAccounts();
+     
+     // Send transaction
+     const result = await this.contract.methods.vote(numericCandidateId).send({
+       from: accounts[0],
+       gas: 200000
+     });
+     
+     return result.transactionHash;
+   }
    ```
 
-2. **Update the ABI (Optional)**
-   For a more accurate interface, you can replace the mock ABI with your compiled contract ABI:
-   - Copy the ABI from `blockchain/build/contracts/Voting.json`
-   - Replace the `VOTING_ABI` in `blockchainService.ts`
+## Adding New Blockchain Features
 
-## Step 7: Test the Implementation
+To extend the blockchain functionality:
 
-1. **Start Your Application**
-   ```bash
-   npm run dev
+1. **Add New Contract Functions**:
+   - Add the function to the Solidity contract
+   - Recompile and redeploy
+   - Update the ABI in your application
+
+2. **Implement New Service Methods**:
+   - Add methods to `blockchainService.ts`
+   - Handle data conversion between application and blockchain formats
+   - Implement proper error handling
+
+3. **Update UI Components**:
+   - Add UI elements to interact with new blockchain features
+   - Implement loading and error states
+   - Add transaction confirmation flows
+
+## Testing Blockchain Features
+
+For local testing:
+
+1. **Use Ganache Snapshots**:
+   - Create a Ganache workspace with snapshots enabled
+   - Take snapshots before testing
+   - Revert to snapshots to reset blockchain state
+
+2. **Console Logging**:
+   ```typescript
+   console.log('Transaction hash:', result.transactionHash);
+   console.log('Gas used:', result.gasUsed);
+   
+   // Event logging
+   this.contract.events.votedEvent({}, (error, event) => {
+     console.log('Vote event:', event);
+   });
    ```
 
-2. **Connect to MetaMask**
-   - Navigate to the Cast Vote page
-   - Click "Connect Wallet" 
-   - Confirm the MetaMask connection when prompted
+3. **MetaMask Debugging**:
+   - Use MetaMask's activity tab to verify transactions
+   - Check for failed transactions and gas issues
+   - Use MetaMask's advanced reset feature for testing
 
-3. **Cast a Vote**
-   - Select a candidate
-   - Click "Vote for this candidate"
-   - Confirm the transaction in MetaMask
-   - Wait for the transaction to be mined
-   - You should see a confirmation message with the transaction hash
+## Production Considerations
 
-## Troubleshooting
+When moving to production:
 
-### MetaMask Connection Issues
-- Ensure Ganache is running
-- Verify network settings in MetaMask match Ganache (especially RPC URL and Chain ID)
-- Try resetting your MetaMask account (Settings → Advanced → Reset Account)
+1. **Network Selection**:
+   - Choose appropriate test networks (Sepolia, Mumbai) before mainnet
+   - Update RPC URLs and contract addresses
 
-### Contract Interaction Errors
-- Check that the contract address in `blockchainService.ts` matches your deployed contract
-- Verify the ABI matches your compiled contract
-- Ensure you have sufficient ETH in your MetaMask account for gas fees
+2. **Gas Optimization**:
+   - Minimize on-chain storage
+   - Batch operations where possible
+   - Test gas costs under various conditions
 
-### Transaction Failures
-- Look for error messages in the browser console
-- Check if you've already voted from the same account (the contract prevents double voting)
-- Verify the candidate ID is valid
+3. **Security Hardening**:
+   - Implement additional verification steps
+   - Add safeguards against front-running
+   - Consider multisig for admin functions
 
-## Next Steps for Production
-
-For a production environment, you would:
-1. Deploy the contract to a test network (Sepolia, Mumbai) or mainnet
-2. Update the contract address and network settings
-3. Implement additional security measures
-4. Optimize gas costs
-5. Add more comprehensive error handling
-
-This completes the blockchain implementation for BlockVote!
+4. **Error Handling**:
+   - Implement comprehensive error handling
+   - Provide user-friendly error messages
+   - Add fallback mechanisms

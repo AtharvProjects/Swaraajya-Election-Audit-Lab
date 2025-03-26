@@ -128,20 +128,6 @@ const VoterDashboard = () => {
               </div>
             </div>
             
-            {/* Blockchain info */}
-            <div className="mb-8 bg-blue-50 border border-blue-200 rounded-lg p-4">
-              <div className="flex items-start gap-3">
-                <Wallet className="h-5 w-5 text-blue-500 mt-0.5" />
-                <div>
-                  <h3 className="font-medium text-blue-800">Blockchain-Powered Voting</h3>
-                  <p className="text-blue-700 text-sm">
-                    This election uses blockchain technology for transparent and tamper-proof voting.
-                    Connect your MetaMask wallet to participate in the blockchain voting process.
-                  </p>
-                </div>
-              </div>
-            </div>
-            
             {/* Election status alert */}
             {!isElectionStarted && (
               <div className="mb-8 bg-amber-50 border border-amber-200 rounded-lg p-4 flex items-start gap-3">
@@ -269,14 +255,12 @@ const VoterDashboard = () => {
                   <li>Click on the "Cast Your Vote" button above</li>
                   <li>Browse through the list of candidates from different parties</li>
                   <li>Select your preferred candidate by clicking on their card</li>
-                  <li>Confirm your selection and approve the blockchain transaction</li>
-                  <li>Your vote will be securely recorded on the blockchain</li>
+                  <li>Confirm your selection and submit your vote</li>
                 </ol>
               </CardContent>
               <CardFooter className="border-t pt-4">
                 <p className="text-sm text-muted-foreground">
                   Note: You can only vote once. Make sure to carefully review your selection before confirming.
-                  The blockchain transaction requires a small amount of gas to process.
                 </p>
               </CardFooter>
             </Card>
