@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { CheckCircle2, AlertTriangle, Wallet } from 'lucide-react';
@@ -43,6 +42,12 @@ const CastVote = () => {
     const checkWalletConnection = async () => {
       try {
         if (await blockchainService.init()) {
+          // Force MetaMask to prompt for connection
+          await window.ethereum.request({ 
+            method: 'eth_requestAccounts',
+            params: [] 
+          });
+          
           const account = await blockchainService.requestAccount();
           if (account) {
             setWalletAddress(account);
@@ -81,6 +86,16 @@ const CastVote = () => {
   const connectWallet = async () => {
     try {
       await blockchainService.init();
+      
+      // Force MetaMask popup with explicit parameters
+      await window.ethereum.request({ 
+        method: 'eth_requestAccounts',
+        params: [] 
+      });
+      
+      // Add delay to ensure MetaMask has time to process
+      await new Promise(resolve => setTimeout(resolve, 300));
+      
       const account = await blockchainService.requestAccount();
       if (account) {
         setWalletAddress(account);
@@ -110,11 +125,20 @@ const CastVote = () => {
         }
       }
       
-      // Force a MetaMask popup by explicitly requesting accounts again
-      // This ensures the transaction context is fresh
-      await window.ethereum.request({ method: 'eth_requestAccounts' });
+      console.log("Preparing to cast vote...");
       
+      // Force a fresh MetaMask popup by explicitly requesting accounts with params
+      await window.ethereum.request({ 
+        method: 'eth_requestAccounts',
+        params: []
+      });
+      
+      // Add delay to ensure MetaMask has time to process
+      await new Promise(resolve => setTimeout(resolve, 500));
+      
+      console.log(`Casting vote: voter=${currentVoter.id}, candidate=${selectedCandidate}`);
       await castVote(currentVoter.id, selectedCandidate);
+      
       setIsCompleted(true);
       setIsSubmitting(false);
       

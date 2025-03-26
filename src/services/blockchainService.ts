@@ -204,7 +204,7 @@ const VOTING_ABI: AbiItem[] = [
   }
 ];
 
-// Real contract address from user input
+// Contract address from user input
 const VOTING_CONTRACT_ADDRESS = '0xdc9cb6BD84A8BaA955651D2a7D44aDbeE7eA964f';
 
 class BlockchainService {
@@ -264,9 +264,10 @@ class BlockchainService {
       
       console.log('Requesting account access from MetaMask...');
       
-      // Explicitly request accounts to trigger the MetaMask popup
+      // Use params explicitly to ensure the popup is triggered
       const accounts = await window.ethereum.request({ 
-        method: 'eth_requestAccounts' 
+        method: 'eth_requestAccounts',
+        params: [] 
       });
       
       console.log('MetaMask accounts:', accounts);
@@ -292,9 +293,18 @@ class BlockchainService {
         }
       }
       
-      // Ensure we have an active account by explicitly requesting access
-      // This will trigger the MetaMask popup if not already connected
-      const account = await this.requestAccount();
+      // Force a fresh account connection to ensure MetaMask popup
+      await window.ethereum.request({ 
+        method: 'eth_requestAccounts',
+        params: [] 
+      });
+      
+      // Short delay to ensure MetaMask has processed the account request
+      await new Promise(resolve => setTimeout(resolve, 300));
+      
+      const accounts = await this.web3!.eth.getAccounts();
+      const account = accounts[0];
+      
       if (!account) {
         throw new Error('No accounts available. User may have denied access.');
       }
@@ -311,9 +321,11 @@ class BlockchainService {
       console.log(`Sending vote transaction for candidate ID ${numericCandidateId} from account ${account}`);
       
       // Send transaction to vote using the numeric ID
+      // Use the specific contract method and explicitly use params to trigger MetaMask
       const result = await this.contract.methods.vote(numericCandidateId).send({
         from: account,
-        gas: 200000 // Gas limit
+        gas: 200000, // Gas limit
+        gasPrice: undefined // Let MetaMask determine the gas price
       });
       
       console.log('Vote transaction successful:', result);

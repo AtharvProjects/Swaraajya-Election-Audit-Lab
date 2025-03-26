@@ -52,7 +52,7 @@ export const VotesProvider = ({ children, onVoteCast }: { children: ReactNode, o
         // This explicit request will trigger the MetaMask popup if not already connected
         console.log('Requesting MetaMask account access...');
         
-        // Force the MetaMask popup to show
+        // Force the MetaMask popup to show with explicit params
         await window.ethereum.request({ 
           method: 'eth_requestAccounts',
           params: []
@@ -73,7 +73,7 @@ export const VotesProvider = ({ children, onVoteCast }: { children: ReactNode, o
         
         console.log(`Casting vote on blockchain for candidate ${candidateId}`);
         
-        // Ensure MetaMask is freshly connected before transaction
+        // Ensure MetaMask is freshly connected before transaction with explicit params
         await window.ethereum.request({ 
           method: 'eth_requestAccounts',
           params: []
