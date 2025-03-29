@@ -1,6 +1,6 @@
 
 import { Link } from 'react-router-dom';
-import { Box, LogIn } from 'lucide-react';
+import { LogIn } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { useLocation } from 'react-router-dom';
@@ -21,11 +21,15 @@ const Header = ({ isAdmin = false }: HeaderProps) => {
   return (
     <header className={cn(
       "w-full px-6 py-4 flex items-center justify-between transition-all duration-300",
-      isHomePage ? "bg-transparent" : "bg-card/80 backdrop-blur-md border-b"
+      isHomePage ? "bg-transparent" : "bg-amber-50/80 backdrop-blur-md border-b border-amber-200"
     )}>
       <Link to="/" className="flex items-center space-x-2 group">
-        <Box className="h-6 w-6 text-primary group-hover:animate-float transition-all" />
-        <span className="font-bold text-xl tracking-tight">BlockVote</span>
+        <img 
+          src="/lovable-uploads/23a24be2-3e94-4402-90a8-a4dd424afcf7.png" 
+          alt="E-Swaraaj Logo" 
+          className="h-12 w-auto group-hover:animate-pulse transition-all" 
+        />
+        <span className="font-bold text-xl tracking-tight text-amber-800 font-serif">E-Swaraaj</span>
       </Link>
       
       <div className="flex items-center space-x-4">
@@ -33,7 +37,7 @@ const Header = ({ isAdmin = false }: HeaderProps) => {
           <Button
             variant="outline"
             size="sm"
-            className="flex items-center gap-2"
+            className="flex items-center gap-2 border-amber-500 text-amber-800 hover:bg-amber-100"
             onClick={handleLogout}
           >
             <span>Logout</span>
@@ -43,13 +47,13 @@ const Header = ({ isAdmin = false }: HeaderProps) => {
         {isHomePage && (
           <div className="flex items-center space-x-2">
             <Link to="/admin-login">
-              <Button variant="outline" className="text-primary font-medium flex items-center gap-2">
+              <Button variant="outline" className="text-amber-800 border-amber-500 font-medium flex items-center gap-2 hover:bg-amber-100">
                 <LogIn className="h-4 w-4" />
                 Admin
               </Button>
             </Link>
             <Link to="/voter-login">
-              <Button variant="default" className="font-medium flex items-center gap-2">
+              <Button variant="default" className="font-medium flex items-center gap-2 bg-amber-600 hover:bg-amber-700 text-amber-50">
                 <LogIn className="h-4 w-4" />
                 Voter Login
               </Button>

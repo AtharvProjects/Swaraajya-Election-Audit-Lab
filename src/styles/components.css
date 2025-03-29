@@ -1,44 +1,68 @@
 
 @layer components {
   .glass-effect {
-    @apply bg-white/10 backdrop-blur-lg backdrop-filter border border-white/20 shadow-lg;
+    @apply bg-amber-50/80 backdrop-blur-lg backdrop-filter border border-amber-200/50 shadow-lg;
   }
   
   .card-hover {
-    @apply transition-all duration-300 hover:shadow-lg hover:translate-y-[-4px];
+    @apply transition-all duration-300 hover:shadow-lg hover:translate-y-[-4px] border-amber-200 hover:border-amber-300;
   }
   
   .btn-primary {
-    @apply bg-primary text-primary-foreground hover:bg-primary/90 transition-colors;
+    @apply bg-amber-600 text-amber-50 hover:bg-amber-700 transition-colors;
   }
   
   .btn-outline {
-    @apply border border-input bg-background hover:bg-accent hover:text-accent-foreground transition-colors;
+    @apply border border-amber-500 bg-transparent text-amber-800 hover:bg-amber-100 transition-colors;
   }
   
   .shimmer {
-    @apply relative overflow-hidden before:absolute before:inset-0 before:-translate-x-full before:animate-shimmer before:bg-gradient-to-r before:from-transparent before:via-white/20 before:to-transparent;
+    @apply relative overflow-hidden before:absolute before:inset-0 before:-translate-x-full before:animate-shimmer before:bg-gradient-to-r before:from-transparent before:via-amber-200/20 before:to-transparent;
+  }
+
+  /* Traditional Indian style classes */
+  .indian-border {
+    @apply border-2 border-amber-500 rounded-lg p-1;
+    background-image: linear-gradient(45deg, #FEC6A1 25%, transparent 25%), 
+                      linear-gradient(-45deg, #FEC6A1 25%, transparent 25%),
+                      linear-gradient(45deg, transparent 75%, #FEC6A1 75%),
+                      linear-gradient(-45deg, transparent 75%, #FEC6A1 75%);
+    background-size: 20px 20px;
+    background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+  }
+  
+  .diya-glow {
+    @apply relative;
+    box-shadow: 0 0 15px 5px rgba(255, 177, 0, 0.3);
+  }
+  
+  .rangoli-pattern {
+    background-color: #FDE1D3;
+    background-image: radial-gradient(circle at 50% 50%, #FEC6A1 10%, transparent 10.5%),
+                      radial-gradient(circle at 50% 50%, #F97316 15%, transparent 15.5%);
+    background-size: 40px 40px;
+    background-position: 0 0, 20px 20px;
   }
 
   /* Animated background classes */
   .animated-gradient-bg {
     @apply relative overflow-hidden;
-    background: linear-gradient(45deg, #2c3e50, #3498db, #2980b9, #9b59b6, #8e44ad, #2c3e50);
+    background: linear-gradient(45deg, #FEC6A1, #FDE1D3, #F97316, #FDBA74, #FED7AA, #FEC6A1);
     background-size: 400% 400%;
     animation: gradient-shift 15s ease infinite;
   }
   
   .animated-mesh-bg {
     @apply relative overflow-hidden;
-    background-color: hsla(210, 40%, 98%, 1);
+    background-color: hsla(33, 100%, 97%, 1);
     background-image:
-      radial-gradient(at 40% 20%, hsla(210, 100%, 50%, 0.1) 0px, transparent 50%),
-      radial-gradient(at 80% 0%, hsla(189, 100%, 56%, 0.1) 0px, transparent 50%),
-      radial-gradient(at 0% 50%, hsla(355, 100%, 93%, 0.1) 0px, transparent 50%),
-      radial-gradient(at 80% 50%, hsla(340, 100%, 76%, 0.1) 0px, transparent 50%),
+      radial-gradient(at 40% 20%, hsla(27, 98%, 54%, 0.1) 0px, transparent 50%),
+      radial-gradient(at 80% 0%, hsla(22, 100%, 77%, 0.1) 0px, transparent 50%),
+      radial-gradient(at 0% 50%, hsla(27, 98%, 54%, 0.1) 0px, transparent 50%),
+      radial-gradient(at 80% 50%, hsla(33, 94%, 90%, 0.1) 0px, transparent 50%),
       radial-gradient(at 0% 100%, hsla(22, 100%, 77%, 0.1) 0px, transparent 50%),
-      radial-gradient(at 80% 100%, hsla(242, 100%, 70%, 0.1) 0px, transparent 50%),
-      radial-gradient(at 0% 0%, hsla(343, 100%, 76%, 0.1) 0px, transparent 50%);
+      radial-gradient(at 80% 100%, hsla(27, 98%, 54%, 0.1) 0px, transparent 50%),
+      radial-gradient(at 0% 0%, hsla(22, 100%, 77%, 0.1) 0px, transparent 50%);
     animation: mesh-shift 15s ease infinite alternate;
   }
   
@@ -47,7 +71,7 @@
   }
   
   .floating-shape {
-    @apply absolute bg-primary/10 rounded-full blur-3xl;
+    @apply absolute bg-amber-500/10 rounded-full blur-3xl;
     animation: float 20s infinite ease-in-out alternate;
   }
   
@@ -57,7 +81,7 @@
     top: -10%;
     left: -10%;
     animation-delay: 0s;
-    background: radial-gradient(circle, rgba(52,152,219,0.3) 0%, rgba(52,152,219,0) 70%);
+    background: radial-gradient(circle, rgba(245,158,11,0.3) 0%, rgba(245,158,11,0) 70%);
   }
 
   .floating-shape:nth-child(2) {
@@ -66,7 +90,7 @@
     bottom: -5%;
     right: -5%;
     animation-delay: 5s;
-    background: radial-gradient(circle, rgba(155,89,182,0.3) 0%, rgba(155,89,182,0) 70%);
+    background: radial-gradient(circle, rgba(234,88,12,0.3) 0%, rgba(234,88,12,0) 70%);
   }
 
   .floating-shape:nth-child(3) {
@@ -75,44 +99,20 @@
     top: 40%;
     left: 60%;
     animation-delay: 10s;
-    background: radial-gradient(circle, rgba(46,204,113,0.3) 0%, rgba(46,204,113,0) 70%);
+    background: radial-gradient(circle, rgba(251,146,60,0.3) 0%, rgba(251,146,60,0) 70%);
   }
   
-  /* Blockchain-themed classes */
-  .blockchain-bg {
-    @apply relative bg-gradient-to-br from-primary/5 to-primary/10 overflow-hidden;
+  /* Traditional Indian elements */
+  .sanskrit-pattern {
+    background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23d97706' fill-opacity='0.12'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
   }
-  
-  .blockchain-grid {
-    @apply absolute inset-0 z-0 opacity-10;
-    background-image: 
-      linear-gradient(to right, rgba(52,152,219,0.1) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(52,152,219,0.1) 1px, transparent 1px);
-    background-size: 20px 20px;
-  }
-  
-  .cube-animation {
-    @apply relative;
-  }
-  
-  .cube-animation::before {
-    content: '';
-    @apply absolute w-12 h-12 border border-primary/40 opacity-50;
-    animation: cube-rotate 15s linear infinite;
-  }
-  
-  .node-network {
-    @apply absolute inset-0 z-0;
-  }
-  
-  .node {
-    @apply absolute w-2 h-2 rounded-full bg-primary/30;
-    animation: pulse-glow 3s infinite ease-in-out;
-  }
-  
-  .node-line {
-    @apply absolute h-px bg-primary/20 origin-left;
-    animation: line-grow 3s infinite ease-out;
+
+  .peacock-feather {
+    background-color: #fff8e6;
+    background-image: radial-gradient(circle at 50% 50%, #f97316 2px, transparent 2.5px),
+                      radial-gradient(circle at 50% 50%, #fbbf24 5px, transparent 5.5px),
+                      radial-gradient(circle at 50% 50%, #f97316 9px, transparent 9.5px);
+    background-size: 30px 30px;
   }
 
   /* Block Element */
@@ -123,4 +123,15 @@
   .block-reveal {
     animation: reveal 1s cubic-bezier(0.77, 0, 0.18, 1);
   }
+}
+
+/* Add traditional Indian style keyframes */
+@keyframes diya-flicker {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.7; }
+}
+
+@keyframes rangoli-rotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
 }
