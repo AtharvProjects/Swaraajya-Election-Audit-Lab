@@ -6,11 +6,13 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import PhoneForm, { PhoneFormData } from './PhoneForm';
 import OtpForm, { OtpFormData } from './OtpForm';
 import { showToast } from '@/utils/toastUtils';
+import { useLanguage } from '@/context/LanguageContext';
 
 const AdminLoginCard: React.FC = () => {
   const navigate = useNavigate();
   const [step, setStep] = useState<'phone' | 'otp'>('phone');
   const [phoneNumber, setPhoneNumber] = useState('');
+  const { t } = useLanguage();
 
   const handlePhoneSubmit = (data: PhoneFormData) => {
     // In a real app, this would call an API to send the OTP
@@ -18,7 +20,7 @@ const AdminLoginCard: React.FC = () => {
     setPhoneNumber(data.phone);
     showToast.success(
       "OTP Sent",
-      `A verification code has been sent to ${data.phone}`
+      `${t("otp_sent")} ${data.phone}`
     );
     setStep('otp');
   };
@@ -32,7 +34,7 @@ const AdminLoginCard: React.FC = () => {
     if (data.otp === '123456') {
       showToast.success(
         "Success",
-        "Authentication successful. Redirecting to dashboard."
+        t("login_success")
       );
       
       // Add a delay before redirecting to allow the toast to be seen
@@ -42,7 +44,7 @@ const AdminLoginCard: React.FC = () => {
     } else {
       showToast.error(
         "Invalid OTP",
-        "The verification code you entered is incorrect. Please try again."
+        t("invalid_otp")
       );
     }
   };
@@ -52,18 +54,18 @@ const AdminLoginCard: React.FC = () => {
   };
 
   return (
-    <Card className="w-full">
+    <Card className="w-full bg-amber-50/70 border-amber-200 shadow-md">
       <CardHeader className="space-y-1">
         <div className="flex justify-center mb-4">
-          <div className="p-2 rounded-full bg-primary/10">
-            <Shield className="h-10 w-10 text-primary" />
+          <div className="p-2 rounded-full bg-amber-200">
+            <Shield className="h-10 w-10 text-amber-800" />
           </div>
         </div>
-        <CardTitle className="text-2xl font-bold text-center">Admin Login</CardTitle>
-        <CardDescription className="text-center">
+        <CardTitle className="text-2xl font-bold text-center text-amber-900 font-serif">{t("admin_login")}</CardTitle>
+        <CardDescription className="text-center text-amber-700">
           {step === 'phone' 
-            ? "Enter your phone number to receive a verification code" 
-            : "Enter the 6-digit verification code sent to your phone"}
+            ? t("enter_phone") 
+            : t("verification_code")}
         </CardDescription>
       </CardHeader>
       
@@ -80,10 +82,10 @@ const AdminLoginCard: React.FC = () => {
       </CardContent>
       
       <CardFooter className="flex justify-center">
-        <p className="text-sm text-muted-foreground">
+        <p className="text-sm text-amber-700">
           {step === 'phone' 
-            ? "You'll receive a 6-digit verification code"
-            : `Code sent to ${phoneNumber}`}
+            ? t("send_otp")
+            : `${t("otp_sent")} ${phoneNumber}`}
         </p>
       </CardFooter>
     </Card>

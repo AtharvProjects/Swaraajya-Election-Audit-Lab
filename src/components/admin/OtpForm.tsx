@@ -18,6 +18,7 @@ import {
   InputOTPGroup,
   InputOTPSlot,
 } from '@/components/ui/input-otp';
+import { useLanguage } from '@/context/LanguageContext';
 
 // Define form schema
 const otpFormSchema = z.object({
@@ -33,6 +34,8 @@ interface OtpFormProps {
 }
 
 const OtpForm: React.FC<OtpFormProps> = ({ onSubmit, onBackToPhone, phoneNumber }) => {
+  const { t } = useLanguage();
+  
   // OTP form
   const form = useForm<OtpFormData>({
     resolver: zodResolver(otpFormSchema),
@@ -49,16 +52,16 @@ const OtpForm: React.FC<OtpFormProps> = ({ onSubmit, onBackToPhone, phoneNumber 
           name="otp"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Verification Code</FormLabel>
+              <FormLabel className="text-amber-800">{t("verification_code")}</FormLabel>
               <FormControl>
-                <InputOTP maxLength={6} {...field}>
+                <InputOTP maxLength={6} {...field} className="bg-amber-50 border-amber-200">
                   <InputOTPGroup>
-                    <InputOTPSlot index={0} />
-                    <InputOTPSlot index={1} />
-                    <InputOTPSlot index={2} />
-                    <InputOTPSlot index={3} />
-                    <InputOTPSlot index={4} />
-                    <InputOTPSlot index={5} />
+                    <InputOTPSlot index={0} className="border-amber-200 bg-amber-50/50" />
+                    <InputOTPSlot index={1} className="border-amber-200 bg-amber-50/50" />
+                    <InputOTPSlot index={2} className="border-amber-200 bg-amber-50/50" />
+                    <InputOTPSlot index={3} className="border-amber-200 bg-amber-50/50" />
+                    <InputOTPSlot index={4} className="border-amber-200 bg-amber-50/50" />
+                    <InputOTPSlot index={5} className="border-amber-200 bg-amber-50/50" />
                   </InputOTPGroup>
                 </InputOTP>
               </FormControl>
@@ -68,18 +71,18 @@ const OtpForm: React.FC<OtpFormProps> = ({ onSubmit, onBackToPhone, phoneNumber 
         />
         
         <div className="space-y-2">
-          <Button type="submit" className="w-full">
-            Verify & Login
+          <Button type="submit" className="w-full bg-amber-600 hover:bg-amber-700">
+            {t("verify_login")}
             <Key className="ml-2 h-4 w-4" />
           </Button>
           
           <Button
             type="button"
             variant="outline"
-            className="w-full"
+            className="w-full border-amber-300 text-amber-700 hover:bg-amber-100/50"
             onClick={onBackToPhone}
           >
-            Back to Phone Entry
+            {t("back_to_phone")}
           </Button>
         </div>
       </form>
