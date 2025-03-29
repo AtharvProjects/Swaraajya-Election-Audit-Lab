@@ -4,6 +4,7 @@ import { LogIn } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { useLocation } from 'react-router-dom';
+import { useState, useEffect } from 'react';
 
 interface HeaderProps {
   isAdmin?: boolean;
@@ -12,7 +13,17 @@ interface HeaderProps {
 const Header = ({ isAdmin = false }: HeaderProps) => {
   const location = useLocation();
   const isHomePage = location.pathname === '/';
+  const [scrolled, setScrolled] = useState(false);
   
+  useEffect(() => {
+    const handleScroll = () => {
+      setScrolled(window.scrollY > 20);
+    };
+    
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
   const handleLogout = () => {
     // In a real app, this would handle logout logic
     window.location.href = '/';
@@ -20,8 +31,9 @@ const Header = ({ isAdmin = false }: HeaderProps) => {
 
   return (
     <header className={cn(
-      "w-full px-6 py-4 flex items-center justify-between transition-all duration-300",
-      isHomePage ? "bg-transparent" : "bg-amber-50/80 backdrop-blur-md border-b border-amber-200"
+      "w-full px-6 py-4 flex items-center justify-between transition-all duration-300 sticky top-0 z-50",
+      scrolled ? "bg-amber-50/95 backdrop-blur-md border-b border-amber-200 shadow-sm" : 
+               isHomePage ? "bg-transparent" : "bg-amber-50/95 backdrop-blur-md border-b border-amber-200"
     )}>
       <Link to="/" className="flex items-center space-x-2 group">
         <img 
@@ -44,7 +56,7 @@ const Header = ({ isAdmin = false }: HeaderProps) => {
           </Button>
         )}
         
-        {isHomePage && (
+        {(isHomePage || scrolled) && (
           <div className="flex items-center space-x-2">
             <Link to="/admin-login">
               <Button variant="outline" className="text-amber-800 border-amber-500 font-medium flex items-center gap-2 hover:bg-amber-100">
