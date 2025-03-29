@@ -7,9 +7,11 @@ import Sidebar from '@/components/Sidebar';
 import { useVoting } from '@/context/useVoting';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
+import { useLanguage } from '@/context/LanguageContext';
 
 const CastVote = () => {
   const navigate = useNavigate();
+  const { t } = useLanguage();
   const { 
     candidates, 
     parties, 
@@ -28,18 +30,18 @@ const CastVote = () => {
   // Check if the user has already voted or if election hasn't started
   useEffect(() => {
     if (!isElectionStarted) {
-      toast.error("The election has not started yet", {
-        description: "Please wait for the administrator to start the election.",
+      toast.error(t("election_not_active"), {
+        description: t("wait_for_admin"),
       });
       navigate('/voter-dashboard');
     }
     else if (currentVoter && currentVoter.hasVoted) {
-      toast.error("You have already voted", {
-        description: "Each voter is only allowed to vote once.",
+      toast.error(t("already_voted"), {
+        description: t("each_voter_once"),
       });
       navigate('/voter-dashboard');
     }
-  }, [currentVoter, navigate, isElectionStarted]);
+  }, [currentVoter, navigate, isElectionStarted, t]);
   
   const handleCandidateSelect = (candidateId: string) => {
     setSelectedCandidate(candidateId);
@@ -54,7 +56,7 @@ const CastVote = () => {
       await castVote(currentVoter.id, selectedCandidate);
       
       setIsSubmitting(false);
-      toast.success('Vote cast successfully');
+      toast.success(t('vote_cast_success'));
       
       // Navigate to dashboard after successful vote
       setTimeout(() => {
@@ -89,9 +91,9 @@ const CastVote = () => {
         <main className="flex-1 overflow-y-auto p-6 animate-fade-in">
           <div className="max-w-7xl mx-auto">
             <div className="mb-8">
-              <h1 className="text-3xl font-bold">Cast Your Vote</h1>
+              <h1 className="text-3xl font-bold">{t('cast_vote')}</h1>
               <p className="text-muted-foreground mt-2">
-                Select the candidate you want to vote for.
+                {t('select_candidate')}
               </p>
             </div>
             
@@ -145,7 +147,7 @@ const CastVote = () => {
                         {selectedCandidate === candidate.id && (
                           <div className="mt-4 pt-4 border-t flex items-center text-primary">
                             <CheckCircle2 className="h-4 w-4 mr-2" />
-                            <span className="text-sm font-medium">Selected</span>
+                            <span className="text-sm font-medium">{t('selected')}</span>
                           </div>
                         )}
                       </div>
@@ -162,7 +164,7 @@ const CastVote = () => {
                 onClick={handleVote}
                 className="px-8"
               >
-                {isSubmitting ? 'Casting Vote...' : 'Cast Vote'}
+                {isSubmitting ? t('casting_vote') : t('cast_vote')}
               </Button>
             </div>
           </div>
