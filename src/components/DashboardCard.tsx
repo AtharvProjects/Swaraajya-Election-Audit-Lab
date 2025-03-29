@@ -8,6 +8,8 @@ interface DashboardCardProps {
   icon?: ReactNode;
   className?: string;
   valueClassName?: string;
+  subtitle?: string;
+  status?: 'active' | 'upcoming' | 'completed';
 }
 
 const DashboardCard = ({ 
@@ -15,8 +17,24 @@ const DashboardCard = ({
   value, 
   icon, 
   className,
-  valueClassName
+  valueClassName,
+  subtitle,
+  status
 }: DashboardCardProps) => {
+  let statusClass = '';
+  let statusText = '';
+  
+  if (status === 'active') {
+    statusClass = 'bg-green-100 text-green-800 border-green-300';
+    statusText = 'Active';
+  } else if (status === 'upcoming') {
+    statusClass = 'bg-blue-100 text-blue-800 border-blue-300';
+    statusText = 'Upcoming';
+  } else if (status === 'completed') {
+    statusClass = 'bg-gray-100 text-gray-800 border-gray-300';
+    statusText = 'Completed';
+  }
+  
   return (
     <div className={cn(
       "bg-gradient-to-b from-amber-50 to-amber-100/30 rounded-xl p-6 border border-amber-200 shadow-sm relative overflow-hidden",
@@ -36,6 +54,19 @@ const DashboardCard = ({
       )}>
         {value}
       </div>
+      
+      {subtitle && (
+        <div className="mt-1 text-sm text-amber-700">{subtitle}</div>
+      )}
+      
+      {status && (
+        <div className={cn(
+          "mt-3 inline-block px-2 py-1 text-xs font-medium rounded border",
+          statusClass
+        )}>
+          {statusText}
+        </div>
+      )}
       
       {/* Traditional decorative element */}
       <div className="absolute bottom-1 right-1 w-16 h-16 opacity-10 peacock-feather"></div>

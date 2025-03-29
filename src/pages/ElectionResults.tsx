@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react';
 import { BarChart3Icon, ChevronsUpDownIcon } from 'lucide-react';
 import Header from '@/components/Header';
@@ -51,8 +50,14 @@ const ElectionResults = () => {
   const isAdmin = location.pathname.includes('admin');
 
   const [chartType, setChartType] = useState<'bar' | 'pie'>('bar');
+  const [electionType, setElectionType] = useState<'loksabha' | 'vidhan' | 'panchayat'>('loksabha');
 
-  // Prepare data for the charts
+  const electionTypeNames = {
+    loksabha: 'लोकसभा चुनाव',
+    vidhan: 'विधानसभा चुनाव', 
+    panchayat: 'पंचायत चुनाव'
+  };
+
   const votesByParty = getVotesByParty();
   const chartData = parties.map(party => ({
     name: party.name,
@@ -61,7 +66,6 @@ const ElectionResults = () => {
     symbol: party.symbol
   }));
 
-  // Sort candidates by votes received
   const candidatesWithVotes = candidates.map(candidate => {
     const voteCount = votes.filter(vote => vote.candidateId === candidate.id).length;
     const party = getPartyById(candidate.partyId);
@@ -73,7 +77,6 @@ const ElectionResults = () => {
     };
   }).sort((a, b) => b.voteCount - a.voteCount);
 
-  // Function to generate a color based on a string (party name)
   function hashStringToColor(str: string) {
     let hash = 0;
     for (let i = 0; i < str.length; i++) {
@@ -88,7 +91,6 @@ const ElectionResults = () => {
     return colors[Math.abs(hash) % colors.length];
   }
 
-  // Calculate total votes
   const totalVotes = votes.length;
   const voterParticipation = totalVotes > 0 ? 
     `${totalVotes} vote${totalVotes !== 1 ? 's' : ''} cast` : 
@@ -105,35 +107,61 @@ const ElectionResults = () => {
           <div className="max-w-7xl mx-auto">
             <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-8">
               <div>
-                <h1 className="text-3xl font-bold">Election Results</h1>
+                <h1 className="text-3xl font-bold">चुनाव परिणाम</h1>
                 <p className="text-muted-foreground">{voterParticipation}</p>
               </div>
               
-              <Select
-                value={chartType}
-                onValueChange={(value) => setChartType(value as 'bar' | 'pie')}
-              >
-                <SelectTrigger className="w-[180px] mt-4 md:mt-0">
-                  <SelectValue placeholder="Chart Type" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="bar">Bar Chart</SelectItem>
-                  <SelectItem value="pie">Pie Chart</SelectItem>
-                </SelectContent>
-              </Select>
+              <div className="flex flex-col sm:flex-row gap-4 mt-4 md:mt-0">
+                <Select
+                  value={electionType}
+                  onValueChange={(value) => setElectionType(value as any)}
+                >
+                  <SelectTrigger className="w-[180px]">
+                    <SelectValue placeholder="चुनाव प्रकार" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="loksabha">लोकसभा चुनाव</SelectItem>
+                    <SelectItem value="vidhan">विधानसभा चुनाव</SelectItem>
+                    <SelectItem value="panchayat">पंचायत चुनाव</SelectItem>
+                  </SelectContent>
+                </Select>
+              
+                <Select
+                  value={chartType}
+                  onValueChange={(value) => setChartType(value as 'bar' | 'pie')}
+                >
+                  <SelectTrigger className="w-[180px]">
+                    <SelectValue placeholder="चार्ट प्रकार" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="bar">बार चार्ट</SelectItem>
+                    <SelectItem value="pie">पाई चार्ट</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
             </div>
             
-            {/* Main Results */}
+            <div className="mb-6 bg-amber-100 border-l-4 border-amber-500 p-4 rounded-md">
+              <h2 className="text-lg font-semibold flex items-center text-amber-800">
+                <span className="mr-2 text-xl">🗳️</span>
+                {electionTypeNames[electionType]} - परिणाम
+              </h2>
+              <p className="text-amber-700 text-sm mt-1">
+                {electionType === 'loksabha' && '543 सीटों में से परिणाम प्रदर्शित हो रहे हैं'}
+                {electionType === 'vidhan' && '288 सीटों में से परिणाम प्रदर्शित हो रहे हैं'}
+                {electionType === 'panchayat' && '3340 सीटों में से परिणाम प्रदर्शित हो रहे हैं'}
+              </p>
+            </div>
+            
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-              {/* Chart */}
-              <Card className="col-span-1 lg:col-span-2 animate-fade-in">
-                <CardHeader>
+              <Card className="col-span-1 lg:col-span-2 animate-fade-in border-amber-200">
+                <CardHeader className="bg-amber-50/50">
                   <CardTitle className="flex items-center gap-2">
-                    <BarChart3Icon className="h-5 w-5 text-primary" />
-                    Votes by Party
+                    <BarChart3Icon className="h-5 w-5 text-amber-600" />
+                    दल-वार वोट
                   </CardTitle>
                   <CardDescription>
-                    Visual representation of votes received by each party
+                    प्रत्येक राजनीतिक दल द्वारा प्राप्त वोटों का विजुअल प्रतिनिधित्व
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
@@ -152,7 +180,7 @@ const ElectionResults = () => {
                           <YAxis />
                           <Tooltip 
                             cursor={{ fill: 'rgba(0, 0, 0, 0.05)' }}
-                            formatter={(value) => [`${value} votes`, 'Votes']}
+                            formatter={(value) => [`${value} वोट`, 'वोट']}
                           />
                           <Bar dataKey="votes" radius={[4, 4, 0, 0]}>
                             {chartData.map((entry, index) => (
@@ -180,7 +208,7 @@ const ElectionResults = () => {
                             ))}
                           </Pie>
                           <Tooltip 
-                            formatter={(value) => [`${value} votes`, 'Votes']}
+                            formatter={(value) => [`${value} वोट`, 'वोट']}
                           />
                           <Legend />
                         </PieChart>
@@ -190,22 +218,21 @@ const ElectionResults = () => {
                 </CardContent>
               </Card>
               
-              {/* Party Results Table */}
-              <Card className="animate-fade-in delay-100">
-                <CardHeader>
-                  <CardTitle>Party Results</CardTitle>
+              <Card className="animate-fade-in delay-100 border-amber-200">
+                <CardHeader className="bg-amber-50/50">
+                  <CardTitle>दल परिणाम</CardTitle>
                   <CardDescription>
-                    Breakdown of votes by political party
+                    राजनीतिक दलों के अनुसार वोटों का विभाजन
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
                   <Table>
                     <TableHeader>
                       <TableRow>
-                        <TableHead>Symbol</TableHead>
-                        <TableHead>Party</TableHead>
-                        <TableHead>Votes</TableHead>
-                        <TableHead className="text-right">Percentage</TableHead>
+                        <TableHead>प्रतीक</TableHead>
+                        <TableHead>दल</TableHead>
+                        <TableHead>वोट</TableHead>
+                        <TableHead className="text-right">प्रतिशत</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -228,21 +255,20 @@ const ElectionResults = () => {
                 </CardContent>
               </Card>
               
-              {/* Candidate Results */}
-              <Card className="animate-fade-in delay-200">
-                <CardHeader>
-                  <CardTitle>Candidate Results</CardTitle>
+              <Card className="animate-fade-in delay-200 border-amber-200">
+                <CardHeader className="bg-amber-50/50">
+                  <CardTitle>उम्मीदवार परिणाम</CardTitle>
                   <CardDescription>
-                    Votes received by individual candidates
+                    व्यक्तिगत उम्मीदवारों द्वारा प्राप्त वोट
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
                   <Table>
                     <TableHeader>
                       <TableRow>
-                        <TableHead>Candidate</TableHead>
-                        <TableHead>Party</TableHead>
-                        <TableHead className="text-right">Votes</TableHead>
+                        <TableHead>उम्मीदवार</TableHead>
+                        <TableHead>दल</TableHead>
+                        <TableHead className="text-right">वोट</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>

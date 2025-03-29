@@ -15,6 +15,7 @@ import ManageCandidates from "./pages/ManageCandidates";
 import ManageVoters from "./pages/ManageVoters";
 import CastVote from "./pages/CastVote";
 import ElectionResults from "./pages/ElectionResults";
+import ConstituencyResults from "./pages/ConstituencyResults";
 import NotFound from "./pages/NotFound";
 import Terms from "./pages/Terms";
 
@@ -38,6 +39,7 @@ const App = () => (
             <Route path="/manage-voters" element={<ManageVoters />} />
             <Route path="/cast-vote" element={<CastVote />} />
             <Route path="/election-results" element={<ElectionResults />} />
+            <Route path="/constituency/:id" element={<ConstituencyResults />} />
             <Route path="/terms" element={<Terms />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
