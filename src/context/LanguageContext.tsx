@@ -72,7 +72,71 @@ const translations = {
     "voting_info": "Voting Information",
     "view_results": "View Results",
     "how_to_vote": "How to Vote",
-    "your_vote": "Your Vote"
+    "your_vote": "Your Vote",
+    
+    // Political Parties Page
+    "manage_parties": "Manage Parties",
+    "add_party": "Add Party",
+    "party_name": "Party Name",
+    "party_symbol": "Party Symbol",
+    "party_description": "Party Description",
+    "edit_party": "Edit Party",
+    "delete_party": "Delete Party",
+    "confirm_delete_party": "Are you sure you want to delete this party?",
+    "party_added": "Party added successfully",
+    "party_updated": "Party updated successfully",
+    "party_deleted": "Party deleted successfully",
+    
+    // Candidates Page
+    "manage_candidates": "Manage Candidates",
+    "add_candidate": "Add Candidate",
+    "candidate_name": "Candidate Name",
+    "candidate_party": "Candidate Party",
+    "candidate_profile": "Candidate Profile",
+    "edit_candidate": "Edit Candidate",
+    "delete_candidate": "Delete Candidate",
+    "confirm_delete_candidate": "Are you sure you want to delete this candidate?",
+    "candidate_added": "Candidate added successfully",
+    "candidate_updated": "Candidate updated successfully",
+    "candidate_deleted": "Candidate deleted successfully",
+    "select_party": "Select Party",
+    
+    // Voters Page
+    "manage_voters": "Manage Voters",
+    "add_voter": "Add Voter",
+    "voter_name": "Voter Name",
+    "voter_aadhaar": "Voter Aadhaar",
+    "voter_status": "Voter Status",
+    "has_voted": "Has Voted",
+    "not_voted": "Not Voted",
+    "edit_voter": "Edit Voter",
+    "delete_voter": "Delete Voter",
+    "confirm_delete_voter": "Are you sure you want to delete this voter?",
+    "voter_added": "Voter added successfully",
+    "voter_updated": "Voter updated successfully",
+    "voter_deleted": "Voter deleted successfully",
+    
+    // Election Results Page
+    "election_results": "Election Results",
+    "result_by_party": "Results by Party",
+    "result_by_candidate": "Results by Candidate",
+    "total_votes_cast": "Total Votes Cast",
+    "votes_received": "Votes Received",
+    "percentage": "Percentage",
+    "vote_breakdown": "Vote Breakdown",
+    "winner": "Winner",
+    "download_results": "Download Results",
+    
+    // Cast Vote Page
+    "vote_confirmation": "Vote Confirmation",
+    "confirm_vote": "Confirm your vote",
+    "vote_for": "Vote for",
+    "confirm": "Confirm",
+    "cancel": "Cancel",
+    "vote_processing": "Processing your vote...",
+    "vote_recorded": "Your vote has been recorded",
+    "thank_you": "Thank you for voting",
+    "return_to_dashboard": "Return to Dashboard"
   },
   hindi: {
     // Common
@@ -135,7 +199,71 @@ const translations = {
     "voting_info": "मतदान जानकारी",
     "view_results": "परिणाम देखें",
     "how_to_vote": "वोट कैसे दें",
-    "your_vote": "आपका वोट"
+    "your_vote": "आपका वोट",
+    
+    // Political Parties Page
+    "manage_parties": "दलों का प्रबंधन करें",
+    "add_party": "दल जोड़ें",
+    "party_name": "दल का नाम",
+    "party_symbol": "दल का प्रतीक",
+    "party_description": "दल का विवरण",
+    "edit_party": "दल संपादित करें",
+    "delete_party": "दल हटाएं",
+    "confirm_delete_party": "क्या आप वाकई इस दल को हटाना चाहते हैं?",
+    "party_added": "दल सफलतापूर्वक जोड़ा गया",
+    "party_updated": "दल सफलतापूर्वक अपडेट किया गया",
+    "party_deleted": "दल सफलतापूर्वक हटा दिया गया",
+    
+    // Candidates Page
+    "manage_candidates": "उम्मीदवारों का प्रबंधन करें",
+    "add_candidate": "उम्मीदवार जोड़ें",
+    "candidate_name": "उम्मीदवार का नाम",
+    "candidate_party": "उम्मीदवार का दल",
+    "candidate_profile": "उम्मीदवार का प्रोफ़ाइल",
+    "edit_candidate": "उम्मीदवार संपादित करें",
+    "delete_candidate": "उम्मीदवार हटाएं",
+    "confirm_delete_candidate": "क्या आप वाकई इस उम्मीदवार को हटाना चाहते हैं?",
+    "candidate_added": "उम्मीदवार सफलतापूर्वक जोड़ा गया",
+    "candidate_updated": "उम्मीदवार सफलतापूर्वक अपडेट किया गया",
+    "candidate_deleted": "उम्मीदवार सफलतापूर्वक हटा दिया गया",
+    "select_party": "दल चुनें",
+    
+    // Voters Page
+    "manage_voters": "मतदाताओं का प्रबंधन करें",
+    "add_voter": "मतदाता जोड़ें",
+    "voter_name": "मतदाता का नाम",
+    "voter_aadhaar": "मतदाता का आधार",
+    "voter_status": "मतदाता की स्थिति",
+    "has_voted": "मतदान किया है",
+    "not_voted": "मतदान नहीं किया है",
+    "edit_voter": "मतदाता संपादित करें",
+    "delete_voter": "मतदाता हटाएं",
+    "confirm_delete_voter": "क्या आप वाकई इस मतदाता को हटाना चाहते हैं?",
+    "voter_added": "मतदाता सफलतापूर्वक जोड़ा गया",
+    "voter_updated": "मतदाता सफलतापूर्वक अपडेट किया गया",
+    "voter_deleted": "मतदाता सफलतापूर्वक हटा दिया गया",
+    
+    // Election Results Page
+    "election_results": "चुनाव परिणाम",
+    "result_by_party": "दल के अनुसार परिणाम",
+    "result_by_candidate": "उम्मीदवार के अनुसार परिणाम",
+    "total_votes_cast": "डाले गए कुल वोट",
+    "votes_received": "प्राप्त वोट",
+    "percentage": "प्रतिशत",
+    "vote_breakdown": "वोट का विश्लेषण",
+    "winner": "विजेता",
+    "download_results": "परिणाम डाउनलोड करें",
+    
+    // Cast Vote Page
+    "vote_confirmation": "वोट की पुष्टि",
+    "confirm_vote": "अपने वोट की पुष्टि करें",
+    "vote_for": "इन्हें वोट दें",
+    "confirm": "पुष्टि करें",
+    "cancel": "रद्द करें",
+    "vote_processing": "आपका वोट संसाधित किया जा रहा है...",
+    "vote_recorded": "आपका वोट दर्ज कर लिया गया है",
+    "thank_you": "मतदान के लिए धन्यवाद",
+    "return_to_dashboard": "डैशबोर्ड पर वापस जाएं"
   },
   marathi: {
     // Common
@@ -198,7 +326,71 @@ const translations = {
     "voting_info": "मतदान माहिती",
     "view_results": "निकाल पहा",
     "how_to_vote": "मतदान कसे करावे",
-    "your_vote": "तुमचे मतदान"
+    "your_vote": "तुमचे मतदान",
+    
+    // Political Parties Page
+    "manage_parties": "पक्षांचे व्यवस्थापन करा",
+    "add_party": "पक्ष जोडा",
+    "party_name": "पक्षाचे नाव",
+    "party_symbol": "पक्षाचे चिन्ह",
+    "party_description": "पक्षाचे वर्णन",
+    "edit_party": "पक्ष संपादित करा",
+    "delete_party": "पक्ष हटवा",
+    "confirm_delete_party": "तुम्हाला खात्री आहे की तुम्ही हा पक्ष हटवू इच्छिता?",
+    "party_added": "पक्ष यशस्वीरित्या जोडला गेला",
+    "party_updated": "पक्ष यशस्वीरित्या अपडेट केला गेला",
+    "party_deleted": "पक्ष यशस्वीरित्या हटविला गेला",
+    
+    // Candidates Page
+    "manage_candidates": "उमेदवारांचे व्यवस्थापन करा",
+    "add_candidate": "उमेदवार जोडा",
+    "candidate_name": "उमेदवाराचे नाव",
+    "candidate_party": "उमेदवाराचा पक्ष",
+    "candidate_profile": "उमेदवाराचे प्रोफाइल",
+    "edit_candidate": "उमेदवार संपादित करा",
+    "delete_candidate": "उमेदवार हटवा",
+    "confirm_delete_candidate": "तुम्हाला खात्री आहे की तुम्ही हा उमेदवार हटवू इच्छिता?",
+    "candidate_added": "उमेदवार यशस्वीरित्या जोडला गेला",
+    "candidate_updated": "उमेदवार यशस्वीरित्या अपडेट केला गेला",
+    "candidate_deleted": "उमेदवार यशस्वीरित्या हटविला गेला",
+    "select_party": "पक्ष निवडा",
+    
+    // Voters Page
+    "manage_voters": "मतदारांचे व्यवस्थापन करा",
+    "add_voter": "मतदार जोडा",
+    "voter_name": "मतदाराचे नाव",
+    "voter_aadhaar": "मतदाराचा आधार",
+    "voter_status": "मतदाराची स्थिती",
+    "has_voted": "मतदान केले आहे",
+    "not_voted": "मतदान केले नाही",
+    "edit_voter": "मतदार संपादित करा",
+    "delete_voter": "मतदार हटवा",
+    "confirm_delete_voter": "तुम्हाला खात्री आहे की तुम्ही हा मतदार हटवू इच्छिता?",
+    "voter_added": "मतदार यशस्वीरित्या जोडला गेला",
+    "voter_updated": "मतदार यशस्वीरित्या अपडेट केला गेला",
+    "voter_deleted": "मतदार यशस्वीरित्या हटविला गेला",
+    
+    // Election Results Page
+    "election_results": "निवडणूक निकाल",
+    "result_by_party": "पक्षानुसार निकाल",
+    "result_by_candidate": "उमेदवारानुसार निकाल",
+    "total_votes_cast": "एकूण टाकलेली मते",
+    "votes_received": "प्राप्त मते",
+    "percentage": "टक्केवारी",
+    "vote_breakdown": "मतांचे विश्लेषण",
+    "winner": "विजेता",
+    "download_results": "निकाल डाउनलोड करा",
+    
+    // Cast Vote Page
+    "vote_confirmation": "मतदान पुष्टीकरण",
+    "confirm_vote": "आपले मतदान पुष्टी करा",
+    "vote_for": "यांना मतदान करा",
+    "confirm": "पुष्टी करा",
+    "cancel": "रद्द करा",
+    "vote_processing": "आपले मतदान प्रक्रिया होत आहे...",
+    "vote_recorded": "आपले मतदान नोंदविले गेले आहे",
+    "thank_you": "मतदान केल्याबद्दल धन्यवाद",
+    "return_to_dashboard": "डॅशबोर्डवर परत जा"
   }
 };
 

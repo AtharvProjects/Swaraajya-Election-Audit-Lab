@@ -65,8 +65,8 @@ const CastVote = () => {
       
     } catch (error: any) {
       console.error('Error casting vote:', error);
-      toast.error('Failed to cast vote', {
-        description: error.message || 'Please try again or contact support if the problem persists.',
+      toast.error(t('vote_processing'), {
+        description: error.message || t('wait_for_admin'),
       });
       setIsSubmitting(false);
     }

@@ -298,9 +298,9 @@ const VoterDashboard = () => {
               <CardContent className="pt-4">
                 <ol className="list-decimal pl-5 space-y-2">
                   <li>{t('select_candidate')}</li>
-                  <li>{t('view_results')}</li>
-                  <li>{t('select_candidate')}</li>
-                  <li>{t('vote_cast_success')}</li>
+                  <li>{t('vote_for')}</li>
+                  <li>{t('confirm')}</li>
+                  <li>{t('thank_you')}</li>
                 </ol>
               </CardContent>
               <CardFooter className="border-t border-amber-100 pt-4">

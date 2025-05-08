@@ -6,7 +6,6 @@ import {
   FlagIcon, 
   UsersIcon,
   UserIcon,
-  VoteIcon,
   BarChart3Icon,
   Settings
 } from 'lucide-react';
@@ -14,6 +13,7 @@ import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { useLanguage } from '@/context/LanguageContext';
 import LanguageSelector from './LanguageSelector';
+import VoteIcon from './icons/VoteIcon';
 
 interface SidebarProps {
   isAdmin?: boolean;
