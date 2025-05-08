@@ -16,7 +16,7 @@ const CTASection = () => {
           transition={{ duration: 0.5 }}
           viewport={{ once: true }}
         >
-          <h2 className="text-3xl font-bold tracking-tight mb-6">
+          <h2 className="text-3xl font-bold tracking-tight mb-6 text-white">
             Ready to experience modern voting with traditional values?
           </h2>
         </motion.div>
