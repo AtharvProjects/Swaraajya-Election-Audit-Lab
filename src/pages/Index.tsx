@@ -20,6 +20,11 @@ const Index = () => {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
+  // Update the document title
+  useEffect(() => {
+    document.title = "E-Swarajya - Blockchain Voting Platform";
+  }, []);
+
   return (
     <div className="min-h-screen flex flex-col bg-gradient-to-b from-amber-50 to-orange-50 traditional-bg">
       <Header />

@@ -38,10 +38,10 @@ const Header = ({ isAdmin = false }: HeaderProps) => {
       <Link to="/" className="flex items-center space-x-2 group">
         <img 
           src="/lovable-uploads/23a24be2-3e94-4402-90a8-a4dd424afcf7.png" 
-          alt="E-Swaraaj Logo" 
+          alt="E-Swarajya Logo" 
           className="h-12 w-auto group-hover:animate-pulse transition-all" 
         />
-        <span className="font-bold text-xl tracking-tight text-amber-800 font-serif">E-Swaraaj</span>
+        <span className="font-bold text-xl tracking-tight text-amber-800 font-serif">E-Swarajya</span>
       </Link>
       
       <div className="flex items-center space-x-4">

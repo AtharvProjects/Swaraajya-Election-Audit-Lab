@@ -8,13 +8,13 @@ const Footer = () => {
         <div className="flex items-center space-x-2 mb-4 md:mb-0">
           <img 
             src="/lovable-uploads/23a24be2-3e94-4402-90a8-a4dd424afcf7.png" 
-            alt="E-Swaraaj Logo" 
+            alt="E-Swarajya Logo" 
             className="h-10 w-auto" 
           />
-          <span className="font-serif font-semibold text-amber-800">E-Swaraaj</span>
+          <span className="font-serif font-semibold text-amber-800">E-Swarajya</span>
         </div>
         <div className="text-sm text-amber-700">
-          &copy; {new Date().getFullYear()} E-Swaraaj. All rights reserved.
+          &copy; {new Date().getFullYear()} E-Swarajya. All rights reserved.
         </div>
       </div>
       

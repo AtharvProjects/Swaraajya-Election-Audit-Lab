@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { UserIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { useVoting } from '@/context/VotingContext';
+import { useVoting } from '@/context/useVoting';
 import VoteIcon from '@/components/icons/VoteIcon';
 
 const HeroSection = () => {

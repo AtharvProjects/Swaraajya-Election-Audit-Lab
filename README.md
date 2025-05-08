@@ -1,4 +1,5 @@
-# BlockVote
+
+# E-Swarajya
 
 A secure, transparent voting system powered by blockchain technology.
 
@@ -16,8 +17,8 @@ To run this project locally:
 
 1. Clone this repository
    ```bash
-   git clone https://github.com/yourusername/blockvote.git
-   cd blockvote
+   git clone https://github.com/yourusername/e-swarajya.git
+   cd e-swarajya
    ```
 
 2. Install dependencies
