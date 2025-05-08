@@ -14,7 +14,7 @@ const FoundersSection = () => {
     {
       role: "Founder",
       description: "With a passion for transparency and innovation, committed to revolutionizing the way we vote.",
-      image: "/lovable-uploads/33ae68a2-f35d-452a-ae88-b3dc514120e9.png",
+      image: "/lovable-uploads/fe2b1571-aeba-4ca8-934d-1a3a08237274.png", // Updated to new image
       index: 1
     },
     {
