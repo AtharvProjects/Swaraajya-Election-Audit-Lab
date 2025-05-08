@@ -16,9 +16,11 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useLanguage } from '@/context/LanguageContext';
 
 const VoterDashboard = () => {
   const { parties, candidates, votes, voters, isElectionStarted } = useVoting();
+  const { t } = useLanguage();
   
   // In a real app, you would fetch the current user/voter info
   const [currentVoter, setCurrentVoter] = useState({
@@ -87,7 +89,7 @@ const VoterDashboard = () => {
         <main className="flex-1 overflow-y-auto p-6 animate-fade-in">
           <div className="max-w-7xl mx-auto">
             <div className="flex justify-between items-center mb-8">
-              <h1 className="text-3xl font-bold">मतदाता डैशबोर्ड</h1>
+              <h1 className="text-3xl font-bold">{t('voter_dashboard')}</h1>
             </div>
             
             {/* Election status alert */}
@@ -95,9 +97,9 @@ const VoterDashboard = () => {
               <div className="mb-8 bg-amber-50 border border-amber-200 rounded-lg p-4 flex items-start gap-3">
                 <AlertTriangleIcon className="h-5 w-5 text-amber-500 mt-0.5" />
                 <div>
-                  <h3 className="font-medium text-amber-800">चुनाव अभी शुरू नहीं हुआ है</h3>
+                  <h3 className="font-medium text-amber-800">{t('election_not_active')}</h3>
                   <p className="text-amber-700 text-sm">
-                    चुनाव अभी शुरू नहीं हुआ है। कृपया अपना वोट डालने से पहले प्रशासक द्वारा चुनाव शुरू करने की प्रतीक्षा करें।
+                    {t('wait_for_admin')}
                   </p>
                 </div>
               </div>
@@ -107,7 +109,7 @@ const VoterDashboard = () => {
             <div className="mb-8 bg-card rounded-xl border border-amber-200 p-6">
               <h2 className="text-xl font-bold mb-4 flex items-center">
                 <CalendarIcon className="h-5 w-5 mr-2 text-amber-600" />
-                चल रहे चुनाव
+                {t('ongoing_elections')}
               </h2>
               <div className="space-y-4">
                 {electionTypes.map((election) => (
@@ -130,8 +132,8 @@ const VoterDashboard = () => {
                           election.status === 'upcoming' ? 'bg-blue-100 text-blue-800' : 
                           'bg-gray-100 text-gray-800'
                         }`}>
-                          {election.status === 'active' ? 'सक्रिय' : 
-                           election.status === 'upcoming' ? 'आगामी' : 'पूर्ण'}
+                          {election.status === 'active' ? t('active') : 
+                           election.status === 'upcoming' ? t('upcoming') : t('completed')}
                         </div>
                       </div>
                       <CardDescription>
@@ -142,18 +144,18 @@ const VoterDashboard = () => {
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm">
                         <div className="flex items-center space-x-2">
                           <MapIcon className="h-4 w-4 text-amber-700" />
-                          <span>निर्वाचन क्षेत्र: {election.constituencies}</span>
+                          <span>{t('constituency')}: {election.constituencies}</span>
                         </div>
                         <div className="flex items-center space-x-2">
                           <CheckCircleIcon className="h-4 w-4 text-amber-700" />
-                          <span>मतदाता टर्नआउट: {election.voterTurnout}</span>
+                          <span>{t('voter_turnout')}: {election.voterTurnout}</span>
                         </div>
                       </div>
                       <div className="mt-2 text-sm text-amber-800">
-                        <span className="font-medium">वर्तमान स्थिति:</span> {election.phase}
+                        <span className="font-medium">{t('current_status')}:</span> {election.phase}
                         {election.status === 'active' && (
                           <div className="mt-1">
-                            <span className="font-medium">अगला चरण:</span> {election.nextPhaseDate}
+                            <span className="font-medium">{t('upcoming')}:</span> {election.nextPhaseDate}
                           </div>
                         )}
                       </div>
@@ -166,7 +168,7 @@ const VoterDashboard = () => {
                         >
                           <Link to="/cast-vote">
                             <VoteIcon className="h-4 w-4 mr-2" />
-                            {currentVoter.hasVoted ? 'आपने वोट डाल दिया है' : 'अभी वोट दें'}
+                            {currentVoter.hasVoted ? t('already_voted') : t('cast_vote')}
                           </Link>
                         </Button>
                       )}
@@ -179,21 +181,21 @@ const VoterDashboard = () => {
             {/* Stats Cards */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
               <DashboardCard 
-                title="राजनीतिक दल" 
+                title={t("political_parties")} 
                 value={parties.length} 
                 icon={<FlagIcon className="h-5 w-5" />}
                 className="animate-fade-in"
                 valueClassName="text-blue-500"
               />
               <DashboardCard 
-                title="उम्मीदवार" 
+                title={t("candidates")} 
                 value={candidates.length} 
                 icon={<UsersIcon className="h-5 w-5" />}
                 className="animate-fade-in delay-75"
                 valueClassName="text-emerald-500"
               />
               <DashboardCard 
-                title="कुल वोट" 
+                title={t("total_votes")} 
                 value={votes.length} 
                 icon={<VoteIcon className="h-5 w-5" />}
                 className="animate-fade-in delay-150"
@@ -203,8 +205,8 @@ const VoterDashboard = () => {
             
             <Tabs defaultValue="voting" className="mb-8">
               <TabsList className="mb-4">
-                <TabsTrigger value="voting">वोटिंग जानकारी</TabsTrigger>
-                <TabsTrigger value="results">परिणाम देखें</TabsTrigger>
+                <TabsTrigger value="voting">{t('voting_info')}</TabsTrigger>
+                <TabsTrigger value="results">{t('view_results')}</TabsTrigger>
               </TabsList>
               
               <TabsContent value="voting">
@@ -213,10 +215,10 @@ const VoterDashboard = () => {
                   <CardHeader>
                     <CardTitle className="flex items-center">
                       <VoteIcon className="h-5 w-5 mr-2 text-primary" />
-                      आपका वोट
+                      {t('your_vote')}
                     </CardTitle>
                     <CardDescription>
-                      अपनी पसंद के उम्मीदवार के लिए वोट दें
+                      {t('select_candidate')}
                     </CardDescription>
                   </CardHeader>
                   <CardContent>
@@ -226,9 +228,9 @@ const VoterDashboard = () => {
                           <VoteIcon className="h-4 w-4 text-green-600" />
                         </div>
                         <div>
-                          <h3 className="font-medium text-green-800">वोट सफलतापूर्वक डाला गया</h3>
+                          <h3 className="font-medium text-green-800">{t('vote_cast_success')}</h3>
                           <p className="text-sm">
-                            आपने इस चुनाव में पहले ही अपना वोट डाल दिया है।
+                            {t('already_voted')}
                           </p>
                         </div>
                       </div>
@@ -236,8 +238,8 @@ const VoterDashboard = () => {
                       <div className="text-center py-4">
                         <p className="mb-4">
                           {isElectionStarted ? 
-                            "आपने अभी तक अपना वोट नहीं डाला है। वोट देने के लिए नीचे दिए गए बटन पर क्लिक करें।" : 
-                            "चुनाव अभी शुरू नहीं हुआ है। कृपया बाद में फिर से जाँचें।"}
+                            t("select_candidate") : 
+                            t("election_not_active")}
                         </p>
                         
                         <Button 
@@ -247,7 +249,7 @@ const VoterDashboard = () => {
                         >
                           <Link to="/cast-vote">
                             <VoteIcon className="h-4 w-4 mr-2" />
-                            अपना वोट डालें
+                            {t('cast_vote')}
                           </Link>
                         </Button>
                       </div>
@@ -261,22 +263,22 @@ const VoterDashboard = () => {
                   <CardHeader>
                     <CardTitle className="flex items-center">
                       <BarChart3Icon className="h-5 w-5 mr-2 text-primary" />
-                      चुनाव परिणाम
+                      {t('total_votes')}
                     </CardTitle>
                     <CardDescription>
-                      चुनाव के वर्तमान आंकड़े देखें
+                      {t('charts_and_stats')}
                     </CardDescription>
                   </CardHeader>
                   <CardContent>
                     <div className="text-center py-4">
                       <p className="mb-4">
-                        चल रहे चुनाव के नवीनतम परिणाम और आंकड़े देखें।
+                        {t('view_results')}
                       </p>
                       
                       <Button asChild variant="outline" className="w-full sm:w-auto">
                         <Link to="/election-results">
                           <BarChart3Icon className="h-4 w-4 mr-2" />
-                          परिणाम देखें
+                          {t('view_results')}
                         </Link>
                       </Button>
                     </div>
@@ -290,20 +292,20 @@ const VoterDashboard = () => {
               <CardHeader className="bg-amber-50/50">
                 <CardTitle className="flex items-center">
                   <InfoIcon className="h-5 w-5 mr-2 text-amber-600" />
-                  वोट कैसे दें
+                  {t('how_to_vote')}
                 </CardTitle>
               </CardHeader>
               <CardContent className="pt-4">
                 <ol className="list-decimal pl-5 space-y-2">
-                  <li>ऊपर दिए गए "अपना वोट डालें" बटन पर क्लिक करें</li>
-                  <li>विभिन्न दलों के उम्मीदवारों की सूची देखें</li>
-                  <li>अपने पसंदीदा उम्मीदवार के कार्ड पर क्लिक करके उन्हें चुनें</li>
-                  <li>अपने चयन की पुष्टि करें और अपना वोट सबमिट करें</li>
+                  <li>{t('select_candidate')}</li>
+                  <li>{t('view_results')}</li>
+                  <li>{t('select_candidate')}</li>
+                  <li>{t('vote_cast_success')}</li>
                 </ol>
               </CardContent>
               <CardFooter className="border-t border-amber-100 pt-4">
                 <p className="text-sm text-amber-800">
-                  नोट: आप केवल एक बार वोट दे सकते हैं। पुष्टि करने से पहले अपने चयन की सावधानीपूर्वक समीक्षा करें।
+                  {t('each_voter_once')}
                 </p>
               </CardFooter>
             </Card>

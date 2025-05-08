@@ -1,3 +1,4 @@
+
 import React, { createContext, useState, useContext, useEffect, ReactNode } from 'react';
 
 type LanguageType = 'english' | 'hindi' | 'marathi';
@@ -28,6 +29,7 @@ const translations = {
     "aadhaar_number": "Aadhaar Number",
     "enter_aadhaar": "Enter your 12-digit Aadhaar number",
     "testing_note": "For testing:",
+    "home": "Home",
     
     // Admin Dashboard
     "admin_dashboard": "Admin Dashboard",
@@ -66,7 +68,11 @@ const translations = {
     "election_not_active": "The election has not started yet",
     "wait_for_admin": "Please wait for the administrator to start the election.",
     "each_voter_once": "Each voter is only allowed to vote once.",
-    "selected": "Selected"
+    "selected": "Selected",
+    "voting_info": "Voting Information",
+    "view_results": "View Results",
+    "how_to_vote": "How to Vote",
+    "your_vote": "Your Vote"
   },
   hindi: {
     // Common
@@ -86,6 +92,7 @@ const translations = {
     "aadhaar_number": "आधार नंबर",
     "enter_aadhaar": "अपना 12 अंकों का आधार नंबर दर्ज करें",
     "testing_note": "परीक्षण के लिए:",
+    "home": "होम",
     
     // Admin Dashboard
     "admin_dashboard": "प्रशासक डैशबोर्ड",
@@ -124,7 +131,11 @@ const translations = {
     "election_not_active": "चुनाव अभी शुरू नहीं हुआ है",
     "wait_for_admin": "कृपया प्रशासक द्वारा चुनाव शुरू करने की प्रतीक्षा करें.",
     "each_voter_once": "प्रत्येक मतदाता को केवल एक बार ही वोट देने की अनुमति है.",
-    "selected": "चयनित"
+    "selected": "चयनित",
+    "voting_info": "मतदान जानकारी",
+    "view_results": "परिणाम देखें",
+    "how_to_vote": "वोट कैसे दें",
+    "your_vote": "आपका वोट"
   },
   marathi: {
     // Common
@@ -144,6 +155,7 @@ const translations = {
     "aadhaar_number": "आधार क्रमांक",
     "enter_aadhaar": "आपला 12 अंकी आधार क्रमांक टाका",
     "testing_note": "चाचणीसाठी:",
+    "home": "होम",
     
     // Admin Dashboard
     "admin_dashboard": "प्रशासक डॅशबोर्ड",
@@ -182,7 +194,11 @@ const translations = {
     "election_not_active": "निवडणूक अद्याप सुरू झालेली नाही",
     "wait_for_admin": "कृपया प्रशासकाने निवडणूक सुरू करण्याची प्रतीक्षा करा.",
     "each_voter_once": "प्रत्येक मतदाराला फक्त एकदाच मतदान करण्याची परवानगी आहे.",
-    "selected": "निवडलेले"
+    "selected": "निवडलेले",
+    "voting_info": "मतदान माहिती",
+    "view_results": "निकाल पहा",
+    "how_to_vote": "मतदान कसे करावे",
+    "your_vote": "तुमचे मतदान"
   }
 };
 

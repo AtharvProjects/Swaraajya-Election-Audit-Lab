@@ -109,7 +109,7 @@ const Sidebar = ({ isAdmin = false }: SidebarProps) => {
         </div>
         <Link to="/" className="flex items-center w-full px-4 py-2.5 rounded-md text-sidebar-foreground/80 hover:text-sidebar-foreground transition-colors">
           <HomeIcon className="h-4 w-4 mr-2" />
-          <span>Home</span>
+          <span>{t("home")}</span>
         </Link>
       </div>
     </aside>
