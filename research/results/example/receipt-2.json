@@ -1,0 +1,35 @@
+{
+  "version": "swaraajya-audit/v1",
+  "commitment": "ef01563e973dbe8ef4d6412fea496f5f867cb86a461abf52e76f2afb145eb45b",
+  "index": 1,
+  "certificate": {
+    "checkpoint": {
+      "manifest": "fc9628aa976bdc7100e7956e4390f2982d67c4aa39869310f5b9c3479eacf647",
+      "size": 2,
+      "root": "9bfbc21265819a5a7cca3f08a2c36208b99c9a9a136d6b02ad75c7b7fcd936a5",
+      "phase": "open",
+      "signature": "r8EHnsPatyDOUo5juTPBY4PB8oGh0_FNatxZIJUsx8a6TWEg0evNhMhBXkVt1LmQMzhwsSklClYTaA6UtNImDQ"
+    },
+    "signatures": [
+      {
+        "id": "witness-a",
+        "signature": "QYqtEcraEWnBXaPRNuyVh3SejEyIOa3Zzmcb_HIgRP69dr00ZT7mwQPbZVXoaVNYHivnl00bz6ksiXsRZtTbAw"
+      },
+      {
+        "id": "witness-b",
+        "signature": "-DVW4RjFgZbvkNDKMzTbHaNSK2h9617ljQYE9lvK5Tm6WfIR09oHMKllmOtlck-RUg0E2jtoBXHtlAompU6LDg"
+      },
+      {
+        "id": "witness-c",
+        "signature": "_T6n7vQ-UYkZKeUsgyqmHKcOXcvcyDrfwJTcO444c1axrONE6AVHF-SaK2urPg0StzvHjmLwj6CRS-nLNitiDA"
+      },
+      {
+        "id": "witness-d",
+        "signature": "UXgHY_N4WP55VBx16KoFlidO7zw5eo2OL4LUIrdKVgWsfqVAURGzuYqn_P84xEIvFCvvlvEUsH2HDZMI9F1GCQ"
+      }
+    ]
+  },
+  "proof": [
+    "067b6e50a906b106bc82b94962ca8a77b8a01864a13eef5de0caf6ee5c44df18"
+  ]
+}

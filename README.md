@@ -1,35 +1,49 @@
+# Swaraajya Election Audit Lab
 
-# E-Swarajya
+A working synthetic election with single-use demo voter codes, witnessed ballot receipts, and offline verification of the final tally. The research artifact measures what changes when witnesses certify each accepted ballot as well as the final election record.
 
-A secure, transparent voting system powered by blockchain technology.
+## Run locally
 
-## Features
+Use Node.js 22+ and npm. The lab uses the Node standard library and serves its own frontend.
 
-- **Blockchain-based voting**: Secure, tamper-proof vote recording using Ethereum blockchain
-- **Admin Dashboard**: Manage candidates, parties, and voters
-- **Real-time Results**: View election results with visual charts
-- **Voter Authentication**: Secure login with Aadhaar verification
-- **Responsive Design**: Works on desktop and mobile devices
+```sh
+npm run dev
+```
 
-## Quick Start
+1. Open [the local lab](http://127.0.0.1:4174). Copy the demo administrator code printed in the terminal into the operator panel.
+2. Download the trust manifest and save its fingerprint. For independent verification, obtain the fingerprint through a separately trusted channel before the election.
+3. Issue three voter codes. Select one code to populate the ballot form, choose a candidate, submit, and download the receipt.
+4. Close the election and download the final audit record. The page displays the resulting tally.
+5. Run the offline verifier from the project directory. Substitute your pin and receipt filename.
 
-To run this project locally:
+```sh
+npm run verify -- --pin FINGERPRINT trust.json record.json receipt-1.json
+```
 
-1. Clone this repository
-   ```bash
-   git clone https://github.com/yourusername/e-swarajya.git
-   cd e-swarajya
-   ```
+Omit the receipt filename to verify the final tally alone. Use `--receipt-only trust.json receipt-1.json` to verify a receipt before close. A successful receipt-only check establishes inclusion in the signed open checkpoint. The final-record check also verifies that the certified close extends that checkpoint.
 
-2. Install dependencies
-   ```bash
-   npm install
-   ```
+The demo keeps keys, witness heads and election state in the ignored `.swaraajya-demo/` directory. Restarting preserves the election. Start a fresh simulation with `SWARAJYA_DATA_DIR=.swaraajya-demo/second npm run dev` after stopping the first. The API serves loopback traffic. Use synthetic data because the final record publishes individual ballot choices linked to their receipt commitments.
 
-3. Start the development server
-   ```bash
-   npm run dev
-   ```
+## Reproduce the research
+
+`npm run dev:phase` starts the phase-specific witness experiment at [port 4175](http://127.0.0.1:4175) with its own election state and administrator code. The Audit panel displays which signer groups qualify for a receipt and which qualify for close. The receipt guarantee is conditional on a certified close. Two receipts can refer to incompatible open views during a malicious-board incident.
+
+```sh
+npm test
+npm run --silent benchmark > benchmark-local.json
+npm run --silent benchmark:phase > phase-benchmark-local.json
+```
+
+- [Conference manuscript source](research/paper/phase-specific-quorums.tex)
+- [Conference manuscript PDF](output/pdf/phase-specific-quorums.pdf)
+- [Phase-specific quorum model check and benchmark data](research/results/phase-benchmark.json)
+- [Research report and protocol analysis](research/REPORT.md)
+- [Raw performance and witness-fault results](research/results/benchmark.json)
+- [Example trust manifest, receipts and final tally](research/results/example)
+
+## Original blockchain application
+
+The upstream React application and Supabase sources are still present. Use `npm ci` and `npm run dev:legacy` for the original frontend. This mode requires its own Supabase and Ethereum configuration. Its original integration guide follows.
 
 ## Blockchain Setup Guide
 
@@ -219,7 +233,7 @@ This application integrates with Ethereum blockchain for secure voting. Follow t
 
 1. **Start the application**:
    ```bash
-   npm run dev
+   npm run dev:legacy
    ```
 
 2. **Connect to MetaMask**:

@@ -61,7 +61,7 @@ VITE_SUPABASE_ANON_KEY=your_supabase_anon_key
 ## Step 4: Start the Development Server
 
 ```bash
-npm run dev
+npm run dev:legacy
 ```
 
 Your application should now be running at [http://localhost:5173](http://localhost:5173)

@@ -67,7 +67,7 @@ For Supabase setup:
 ### 4. Start the Development Server
 
 ```sh
-npm run dev
+npm run dev:legacy
 ```
 
 Your app should now be running at http://localhost:5173/

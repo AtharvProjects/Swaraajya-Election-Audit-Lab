@@ -4,11 +4,18 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "node research/server/demo.mjs",
     "build": "vite build",
     "build:dev": "vite build --mode development",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "demo": "node research/server/demo.mjs",
+    "verify": "node research/verify.mjs",
+    "test": "node --test research/test/*.test.mjs",
+    "benchmark": "node research/benchmark.mjs",
+    "dev:legacy": "vite",
+    "dev:phase": "node research/server/demo.mjs --phase-policy",
+    "benchmark:phase": "node research/phase-benchmark.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.9.0",

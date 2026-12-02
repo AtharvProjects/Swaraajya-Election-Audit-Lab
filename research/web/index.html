@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#15251f">
+  <meta name="description" content="A synthetic election with witnessed ballot receipts and independently verifiable results.">
+  <title>Swaraajya · Election Audit Lab</title>
+  <link rel="stylesheet" href="/lab.css">
+  <script type="module" src="/lab.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="shell masthead-inner">
+      <a class="brand" href="/" aria-label="Swaraajya home"><span class="brand-mark" aria-hidden="true">✓</span> Swaraajya</a>
+      <nav aria-label="Lab areas">
+        <a href="#ballot">Ballot</a>
+        <a href="#audit">Audit</a>
+        <a href="#operator">Operator</a>
+      </nav>
+      <span class="environment">Synthetic election</span>
+    </div>
+  </header>
+  <main class="shell">
+    <section class="hero" aria-labelledby="election-title">
+      <div>
+        <p class="eyebrow">Election Audit Lab</p>
+        <h1 id="election-title">Campus Sustainability Council</h1>
+        <p class="subtitle">Cast a synthetic ballot and keep its signed receipt. After close, anyone with the trust manifest can independently verify the published count.</p>
+      </div>
+      <div class="hero-stat" aria-label="Election status">
+        <span id="phase" class="phase">Connecting</span>
+        <strong id="accepted">–</strong>
+        <span>Certified ballots</span>
+      </div>
+    </section>
+    <p id="connection" role="status" class="notice" hidden></p>
+    <div class="columns">
+      <section class="card ballot" id="ballot">
+        <p class="eyebrow">Voter booth</p>
+        <h2>Cast a ballot</h2>
+        <p class="muted" id="ballot-help">Use a demo voter code to select one candidate.</p>
+        <form id="ballot-form">
+          <fieldset id="candidates" aria-describedby="ballot-help" disabled>
+            <legend>Choose one candidate</legend>
+            <div id="candidate-options" class="choices"></div>
+          </fieldset>
+          <label for="voter-code">Demo voter code</label>
+          <input class="code-input" id="voter-code" name="code" type="text" required pattern="[A-Za-z0-9_\-]{32}" placeholder="Paste your voter code" autocomplete="off" autocapitalize="none" spellcheck="false">
+          <button id="cast" class="primary" disabled>Submit ballot</button>
+        </form>
+        <p id="ballot-message" class="message" role="status" hidden></p>
+        <div class="receipt" id="receipt" hidden>
+          <div><strong>Signed receipt</strong><p id="receipt-hash" class="hash"></p></div>
+          <button type="button" id="download-receipt" class="secondary">Download receipt</button>
+        </div>
+      </section>
+      <div class="side">
+        <section class="card audit" id="audit">
+          <p class="eyebrow">Public evidence</p>
+          <h2>Audit the election</h2>
+          <div class="audit-facts">
+            <div><span>Witness quorum</span><strong id="quorum">–</strong></div>
+            <div><span>Trust fingerprint</span><code id="fingerprint" class="hash">—</code></div>
+          </div>
+          <details id="phase-policy" hidden>
+            <summary>Which witnesses must sign?</summary>
+            <p class="muted">Every certified close preserves certified receipts under the declared fault model. Open checkpoints can disagree before close.</p>
+            <dl id="policy-groups"></dl>
+          </details>
+          <div class="actions">
+            <a class="secondary" href="/api/trust" download="trust.json">Trust manifest</a>
+            <a class="secondary" id="record" href="/api/record" download="record.json" hidden>Final audit record</a>
+          </div>
+          <p class="muted" id="record-note">The public record becomes available when the election closes.</p>
+          <div id="results" hidden>
+            <h3>Final tally</h3>
+            <ul id="tally"></ul>
+          </div>
+          <details>
+            <summary>Verify the downloaded files offline</summary>
+            <p class="muted">Pin the fingerprint from an independent channel before observing the election. Run the verifier from the project folder.</p>
+            <pre><code>npm run verify -- --pin FINGERPRINT trust.json record.json receipt.json</code></pre>
+          </details>
+        </section>
+
+        <section class="card operator" id="operator">
+          <p class="eyebrow">Election administration</p>
+          <h2>Run the simulation</h2>
+          <label for="admin-code">Demo administrator code</label>
+          <input class="code-input" id="admin-code" type="password" placeholder="Code printed in the terminal" autocomplete="off" spellcheck="false">
+          <div class="actions">
+            <button id="issue" type="button" class="secondary" disabled>Issue 3 voter codes</button>
+            <button id="close" type="button" class="secondary destructive" disabled>Close election</button>
+          </div>
+          <p id="operator-message" class="message" role="status" hidden></p>
+          <p id="code-note" class="muted" hidden>Select a code to fill the ballot form.</p>
+          <div id="issued-codes" class="issued-codes"></div>
+        </section>
+      </div>
+    </div>
+  </main>
+  <footer class="shell">Swaraajya Election Audit Lab <span>Use demo codes only. Ballot choices are published after close.</span></footer>
+
+  <dialog id="close-dialog">
+    <form method="dialog">
+      <h2>Close this election?</h2>
+      <p>Closing ends ballot acceptance and publishes the audit record once the witnesses certify it.</p>
+      <div class="actions">
+        <button class="secondary" value="cancel" autofocus>Cancel</button>
+        <button class="primary" value="confirm">Close and publish</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

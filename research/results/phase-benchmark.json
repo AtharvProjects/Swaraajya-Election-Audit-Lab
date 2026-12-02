@@ -1,0 +1,1806 @@
+{
+  "environment": {
+    "node": "v22.21.0",
+    "platform": "darwin",
+    "release": "25.5.0",
+    "arch": "arm64",
+    "cpu": "Apple M4"
+  },
+  "modelCheck": {
+    "witnesses": 4,
+    "monotoneFamilies": 167,
+    "models": 27889,
+    "feasible": 2586,
+    "infeasible": 25303,
+    "candidateReceiptSetsChecked": 41376,
+    "admissibleFinalPoliciesChecked": 16880
+  },
+  "assumptions": {
+    "trialsPerTopologyRegime": 3000,
+    "seed": 63025,
+    "receiptDeadlineMs": 60,
+    "closeDeadlineMs": 180,
+    "delay": "Base plus uniform witness [0,6) and shared domain [0,10) jitter, with a shared 50 ms delay with probability 0.08.",
+    "outages": "Cyclic single-domain and balanced ordered domain-pair placements. Unavailable witnesses never respond."
+  },
+  "profiles": [
+    {
+      "name": "balanced-2-2-2-2",
+      "domains": [
+        [
+          "a",
+          "b"
+        ],
+        [
+          "c",
+          "d"
+        ],
+        [
+          "e",
+          "f"
+        ],
+        [
+          "g",
+          "h"
+        ]
+      ],
+      "baseDelayMs": [
+        24,
+        31,
+        29,
+        33,
+        24,
+        38,
+        34,
+        30
+      ],
+      "receiptSets": [
+        [
+          "a",
+          "c",
+          "e"
+        ],
+        [
+          "b",
+          "c",
+          "e"
+        ],
+        [
+          "a",
+          "d",
+          "e"
+        ],
+        [
+          "b",
+          "d",
+          "e"
+        ],
+        [
+          "a",
+          "c",
+          "f"
+        ],
+        [
+          "b",
+          "c",
+          "f"
+        ],
+        [
+          "a",
+          "d",
+          "f"
+        ],
+        [
+          "b",
+          "d",
+          "f"
+        ],
+        [
+          "a",
+          "c",
+          "g"
+        ],
+        [
+          "b",
+          "c",
+          "g"
+        ],
+        [
+          "a",
+          "d",
+          "g"
+        ],
+        [
+          "b",
+          "d",
+          "g"
+        ],
+        [
+          "a",
+          "e",
+          "g"
+        ],
+        [
+          "b",
+          "e",
+          "g"
+        ],
+        [
+          "c",
+          "e",
+          "g"
+        ],
+        [
+          "d",
+          "e",
+          "g"
+        ],
+        [
+          "a",
+          "f",
+          "g"
+        ],
+        [
+          "b",
+          "f",
+          "g"
+        ],
+        [
+          "c",
+          "f",
+          "g"
+        ],
+        [
+          "d",
+          "f",
+          "g"
+        ],
+        [
+          "a",
+          "c",
+          "h"
+        ],
+        [
+          "b",
+          "c",
+          "h"
+        ],
+        [
+          "a",
+          "d",
+          "h"
+        ],
+        [
+          "b",
+          "d",
+          "h"
+        ],
+        [
+          "a",
+          "e",
+          "h"
+        ],
+        [
+          "b",
+          "e",
+          "h"
+        ],
+        [
+          "c",
+          "e",
+          "h"
+        ],
+        [
+          "d",
+          "e",
+          "h"
+        ],
+        [
+          "a",
+          "f",
+          "h"
+        ],
+        [
+          "b",
+          "f",
+          "h"
+        ],
+        [
+          "c",
+          "f",
+          "h"
+        ],
+        [
+          "d",
+          "f",
+          "h"
+        ]
+      ],
+      "closeSets": [
+        [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e",
+          "f"
+        ],
+        [
+          "a",
+          "b",
+          "c",
+          "d",
+          "g",
+          "h"
+        ],
+        [
+          "a",
+          "b",
+          "e",
+          "f",
+          "g",
+          "h"
+        ],
+        [
+          "c",
+          "d",
+          "e",
+          "f",
+          "g",
+          "h"
+        ]
+      ],
+      "guarantees": [
+        {
+          "policy": "compiled",
+          "domainOutagesWithCloseQuorum": 4
+        },
+        {
+          "policy": "symmetric-survivors",
+          "domainOutagesWithCloseQuorum": 4
+        },
+        {
+          "policy": "count-5-6",
+          "domainOutagesWithCloseQuorum": 4
+        },
+        {
+          "policy": "count-4-7",
+          "domainOutagesWithCloseQuorum": 0
+        },
+        {
+          "policy": "count-3-8",
+          "domainOutagesWithCloseQuorum": 0
+        }
+      ],
+      "observations": [
+        {
+          "regime": "all-up",
+          "policy": "compiled",
+          "receipt": {
+            "trials": 3000,
+            "complete": 3000,
+            "byDeadline": 2904,
+            "medianMsOnCompletion": 36.698,
+            "p95MsOnCompletion": 43.108
+          },
+          "close": {
+            "trials": 3000,
+            "complete": 3000,
+            "byDeadline": 3000,
+            "medianMsOnCompletion": 43.851,
+            "p95MsOnCompletion": 50.461
+          }
+        },
+        {
+          "regime": "all-up",
+          "policy": "symmetric-survivors",
+          "receipt": {
+            "trials": 3000,
+            "complete": 3000,
+            "byDeadline": 2904,
+            "medianMsOnCompletion": 43.851,
+            "p95MsOnCompletion": 50.461
+          },
+          "close": {
+            "trials": 3000,
+            "complete": 3000,
+            "byDeadline": 3000,
+            "medianMsOnCompletion": 43.851,
+            "p95MsOnCompletion": 50.461
+          }
+        },
+        {
+          "regime": "all-up",
+          "policy": "count-5-6",
+          "receipt": {
+            "trials": 3000,
+            "complete": 3000,
+            "byDeadline": 2904,
+            "medianMsOnCompletion": 39.975,
+            "p95MsOnCompletion": 45.66
+          },
+          "close": {
+            "trials": 3000,
+            "complete": 3000,
+            "byDeadline": 3000,
+            "medianMsOnCompletion": 42.147,
+            "p95MsOnCompletion": 50.461
+          }
+        },
+        {
+          "regime": "all-up",
+          "policy": "count-4-7",
+          "receipt": {
+            "trials": 3000,
+            "complete": 3000,
+            "byDeadline": 2993,
+            "medianMsOnCompletion": 38.068,
+            "p95MsOnCompletion": 42.934
+          },
+          "close": {
+            "trials": 3000,
+            "complete": 3000,
+            "byDeadline": 3000,
+            "medianMsOnCompletion": 44.376,
+            "p95MsOnCompletion": 89.557
+          }
+        },
+        {
+          "regime": "all-up",
+          "policy": "count-3-8",
+          "receipt": {
+            "trials": 3000,
+            "complete": 3000,
+            "byDeadline": 2993,
+            "medianMsOnCompletion": 35.952,
+            "p95MsOnCompletion": 40.666
+          },
+          "close": {
+            "trials": 3000,
+            "complete": 3000,
+            "byDeadline": 3000,
+            "medianMsOnCompletion": 48.018,
+            "p95MsOnCompletion": 96.398
+          }
+        },
+        {
+          "regime": "one-domain-offline",
+          "policy": "compiled",
+          "receipt": {
+            "trials": 3000,
+            "complete": 3000,
+            "byDeadline": 2318,
+            "medianMsOnCompletion": 39.826,
+            "p95MsOnCompletion": 88.434
+          },
+          "close": {
+            "trials": 3000,
+            "complete": 3000,
+            "byDeadline": 3000,
+            "medianMsOnCompletion": 47.004,
+            "p95MsOnCompletion": 95.556
+          }
+        },
+        {
+          "regime": "one-domain-offline",
+          "policy": "symmetric-survivors",
+          "receipt": {
+            "trials": 3000,
+            "complete": 3000,
+            "byDeadline": 2318,
+            "medianMsOnCompletion": 47.004,
+            "p95MsOnCompletion": 95.556
+          },
+          "close": {
+            "trials": 3000,
+            "complete": 3000,
+            "byDeadline": 3000,
+            "medianMsOnCompletion": 47.004,
+            "p95MsOnCompletion": 95.556
+          }
+        },
+        {
+          "regime": "one-domain-offline",
+          "policy": "count-5-6",
+          "receipt": {
+            "trials": 3000,
+            "complete": 3000,
+            "byDeadline": 2318,
+            "medianMsOnCompletion": 42.979,
+            "p95MsOnCompletion": 88.888
+          },
+          "close": {
+            "trials": 3000,
+            "complete": 3000,
+            "byDeadline": 3000,
+            "medianMsOnCompletion": 47.004,
+            "p95MsOnCompletion": 95.556
+          }
+        },
+        {
+          "regime": "one-domain-offline",
+          "policy": "count-4-7",
+          "receipt": {
+            "trials": 3000,
+            "complete": 3000,
+            "byDeadline": 2942,
+            "medianMsOnCompletion": 40.247,
+            "p95MsOnCompletion": 48.346
+          },
+          "close": {
+            "trials": 3000,
+            "complete": 0,
+            "byDeadline": 0,
+            "medianMsOnCompletion": null,
+            "p95MsOnCompletion": null
+          }
+        },
+        {
+          "regime": "one-domain-offline",
+          "policy": "count-3-8",
+          "receipt": {
+            "trials": 3000,
+            "complete": 3000,
+            "byDeadline": 2942,
+            "medianMsOnCompletion": 37.714,
+            "p95MsOnCompletion": 43.682
+          },
+          "close": {
+            "trials": 3000,
+            "complete": 0,
+            "byDeadline": 0,
+            "medianMsOnCompletion": null,
+            "p95MsOnCompletion": null
+          }
+        },
+        {
+          "regime": "two-domains-offline",
+          "policy": "compiled",
+          "receipt": {
+            "trials": 3000,
+            "complete": 0,
+            "byDeadline": 0,
+            "medianMsOnCompletion": null,
+            "p95MsOnCompletion": null
+          },
+          "close": {
+            "trials": 3000,
+            "complete": 0,
+            "byDeadline": 0,
+            "medianMsOnCompletion": null,
+            "p95MsOnCompletion": null
+          }
+        },
+        {
+          "regime": "two-domains-offline",
+          "policy": "symmetric-survivors",
+          "receipt": {
+            "trials": 3000,
+            "complete": 0,
+            "byDeadline": 0,
+            "medianMsOnCompletion": null,
+            "p95MsOnCompletion": null
+          },
+          "close": {
+            "trials": 3000,
+            "complete": 0,
+            "byDeadline": 0,
+            "medianMsOnCompletion": null,
+            "p95MsOnCompletion": null
+          }
+        },
+        {
+          "regime": "two-domains-offline",
+          "policy": "count-5-6",
+          "receipt": {
+            "trials": 3000,
+            "complete": 0,
+            "byDeadline": 0,
+            "medianMsOnCompletion": null,
+            "p95MsOnCompletion": null
+          },
+          "close": {
+            "trials": 3000,
+            "complete": 0,
+            "byDeadline": 0,
+            "medianMsOnCompletion": null,
+            "p95MsOnCompletion": null
+          }
+        },
+        {
+          "regime": "two-domains-offline",
+          "policy": "count-4-7",
+          "receipt": {
+            "trials": 3000,
+            "complete": 3000,
+            "byDeadline": 2565,
+            "medianMsOnCompletion": 45.169,
+            "p95MsOnCompletion": 93.496
+          },
+          "close": {
+            "trials": 3000,
+            "complete": 0,
+            "byDeadline": 0,
+            "medianMsOnCompletion": null,
+            "p95MsOnCompletion": null
+          }
+        },
+        {
+          "regime": "two-domains-offline",
+          "policy": "count-3-8",
+          "receipt": {
+            "trials": 3000,
+            "complete": 3000,
+            "byDeadline": 2565,
+            "medianMsOnCompletion": 40.76,
+            "p95MsOnCompletion": 87.225
+          },
+          "close": {
+            "trials": 3000,
+            "complete": 0,
+            "byDeadline": 0,
+            "medianMsOnCompletion": null,
+            "p95MsOnCompletion": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "heterogeneous-3-1-1-1",
+      "domains": [
+        [
+          "a",
+          "b",
+          "c"
+        ],
+        [
+          "d"
+        ],
+        [
+          "e"
+        ],
+        [
+          "f"
+        ]
+      ],
+      "baseDelayMs": [
+        14,
+        100,
+        105,
+        17,
+        19,
+        105
+      ],
+      "receiptSets": [
+        [
+          "a",
+          "d",
+          "e"
+        ],
+        [
+          "b",
+          "d",
+          "e"
+        ],
+        [
+          "c",
+          "d",
+          "e"
+        ],
+        [
+          "a",
+          "d",
+          "f"
+        ],
+        [
+          "b",
+          "d",
+          "f"
+        ],
+        [
+          "c",
+          "d",
+          "f"
+        ],
+        [
+          "a",
+          "e",
+          "f"
+        ],
+        [
+          "b",
+          "e",
+          "f"
+        ],
+        [
+          "c",
+          "e",
+          "f"
+        ],
+        [
+          "d",
+          "e",
+          "f"
+        ]
+      ],
+      "closeSets": [
+        [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e"
+        ],
+        [
+          "a",
+          "b",
+          "c",
+          "d",
+          "f"
+        ],
+        [
+          "a",
+          "b",
+          "c",
+          "e",
+          "f"
+        ],
+        [
+          "d",
+          "e",
+          "f"
+        ]
+      ],
+      "guarantees": [
+        {
+          "policy": "compiled",
+          "domainOutagesWithCloseQuorum": 4
+        },
+        {
+          "policy": "symmetric-survivors",
+          "domainOutagesWithCloseQuorum": 4
+        },
+        {
+          "policy": "count-5-5",
+          "domainOutagesWithCloseQuorum": 3
+        },
+        {
+          "policy": "count-4-6",
+          "domainOutagesWithCloseQuorum": 0
+        }
+      ],
+      "observations": [
+        {
+          "regime": "all-up",
+          "policy": "compiled",
+          "receipt": {
+            "trials": 3000,
+            "complete": 3000,
+            "byDeadline": 2314,
+            "medianMsOnCompletion": 29.289,
+            "p95MsOnCompletion": 78.241
+          },
+          "close": {
+            "trials": 3000,
+            "complete": 3000,
+            "byDeadline": 3000,
+            "medianMsOnCompletion": 111.213,
+            "p95MsOnCompletion": 116.521
+          }
+        },
+        {
+          "regime": "all-up",
+          "policy": "symmetric-survivors",
+          "receipt": {
+            "trials": 3000,
+            "complete": 3000,
+            "byDeadline": 0,
+            "medianMsOnCompletion": 111.213,
+            "p95MsOnCompletion": 116.521
+          },
+          "close": {
+            "trials": 3000,
+            "complete": 3000,
+            "byDeadline": 3000,
+            "medianMsOnCompletion": 111.213,
+            "p95MsOnCompletion": 116.521
+          }
+        },
+        {
+          "regime": "all-up",
+          "policy": "count-5-5",
+          "receipt": {
+            "trials": 3000,
+            "complete": 3000,
+            "byDeadline": 0,
+            "medianMsOnCompletion": 111.854,
+            "p95MsOnCompletion": 158.177
+          },
+          "close": {
+            "trials": 3000,
+            "complete": 3000,
+            "byDeadline": 3000,
+            "medianMsOnCompletion": 111.854,
+            "p95MsOnCompletion": 158.177
+          }
+        },
+        {
+          "regime": "all-up",
+          "policy": "count-4-6",
+          "receipt": {
+            "trials": 3000,
+            "complete": 3000,
+            "byDeadline": 0,
+            "medianMsOnCompletion": 107.922,
+            "p95MsOnCompletion": 113.985
+          },
+          "close": {
+            "trials": 3000,
+            "complete": 3000,
+            "byDeadline": 3000,
+            "medianMsOnCompletion": 115.638,
+            "p95MsOnCompletion": 165.269
+          }
+        },
+        {
+          "regime": "one-domain-offline",
+          "policy": "compiled",
+          "receipt": {
+            "trials": 3000,
+            "complete": 3000,
+            "byDeadline": 588,
+            "medianMsOnCompletion": 111.385,
+            "p95MsOnCompletion": 159.014
+          },
+          "close": {
+            "trials": 3000,
+            "complete": 3000,
+            "byDeadline": 3000,
+            "medianMsOnCompletion": 114.674,
+            "p95MsOnCompletion": 163.852
+          }
+        },
+        {
+          "regime": "one-domain-offline",
+          "policy": "symmetric-survivors",
+          "receipt": {
+            "trials": 3000,
+            "complete": 3000,
+            "byDeadline": 0,
+            "medianMsOnCompletion": 114.674,
+            "p95MsOnCompletion": 163.852
+          },
+          "close": {
+            "trials": 3000,
+            "complete": 3000,
+            "byDeadline": 3000,
+            "medianMsOnCompletion": 114.674,
+            "p95MsOnCompletion": 163.852
+          }
+        },
+        {
+          "regime": "one-domain-offline",
+          "policy": "count-5-5",
+          "receipt": {
+            "trials": 3000,
+            "complete": 2250,
+            "byDeadline": 0,
+            "medianMsOnCompletion": 115.113,
+            "p95MsOnCompletion": 164.562
+          },
+          "close": {
+            "trials": 3000,
+            "complete": 2250,
+            "byDeadline": 2250,
+            "medianMsOnCompletion": 115.113,
+            "p95MsOnCompletion": 164.562
+          }
+        },
+        {
+          "regime": "one-domain-offline",
+          "policy": "count-4-6",
+          "receipt": {
+            "trials": 3000,
+            "complete": 2250,
+            "byDeadline": 0,
+            "medianMsOnCompletion": 110.794,
+            "p95MsOnCompletion": 157.434
+          },
+          "close": {
+            "trials": 3000,
+            "complete": 0,
+            "byDeadline": 0,
+            "medianMsOnCompletion": null,
+            "p95MsOnCompletion": null
+          }
+        },
+        {
+          "regime": "two-domains-offline",
+          "policy": "compiled",
+          "receipt": {
+            "trials": 3000,
+            "complete": 0,
+            "byDeadline": 0,
+            "medianMsOnCompletion": null,
+            "p95MsOnCompletion": null
+          },
+          "close": {
+            "trials": 3000,
+            "complete": 0,
+            "byDeadline": 0,
+            "medianMsOnCompletion": null,
+            "p95MsOnCompletion": null
+          }
+        },
+        {
+          "regime": "two-domains-offline",
+          "policy": "symmetric-survivors",
+          "receipt": {
+            "trials": 3000,
+            "complete": 0,
+            "byDeadline": 0,
+            "medianMsOnCompletion": null,
+            "p95MsOnCompletion": null
+          },
+          "close": {
+            "trials": 3000,
+            "complete": 0,
+            "byDeadline": 0,
+            "medianMsOnCompletion": null,
+            "p95MsOnCompletion": null
+          }
+        },
+        {
+          "regime": "two-domains-offline",
+          "policy": "count-5-5",
+          "receipt": {
+            "trials": 3000,
+            "complete": 0,
+            "byDeadline": 0,
+            "medianMsOnCompletion": null,
+            "p95MsOnCompletion": null
+          },
+          "close": {
+            "trials": 3000,
+            "complete": 0,
+            "byDeadline": 0,
+            "medianMsOnCompletion": null,
+            "p95MsOnCompletion": null
+          }
+        },
+        {
+          "regime": "two-domains-offline",
+          "policy": "count-4-6",
+          "receipt": {
+            "trials": 3000,
+            "complete": 1500,
+            "byDeadline": 0,
+            "medianMsOnCompletion": 114.339,
+            "p95MsOnCompletion": 162.934
+          },
+          "close": {
+            "trials": 3000,
+            "complete": 0,
+            "byDeadline": 0,
+            "medianMsOnCompletion": null,
+            "p95MsOnCompletion": null
+          }
+        }
+      ]
+    },
+    {
+      "name": "heterogeneous-4-2-2-1-1",
+      "domains": [
+        [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        [
+          "e",
+          "f"
+        ],
+        [
+          "g",
+          "h"
+        ],
+        [
+          "i"
+        ],
+        [
+          "j"
+        ]
+      ],
+      "baseDelayMs": [
+        15,
+        68,
+        92,
+        110,
+        22,
+        65,
+        21,
+        71,
+        18,
+        95
+      ],
+      "receiptSets": [
+        [
+          "a",
+          "e",
+          "g"
+        ],
+        [
+          "b",
+          "e",
+          "g"
+        ],
+        [
+          "c",
+          "e",
+          "g"
+        ],
+        [
+          "d",
+          "e",
+          "g"
+        ],
+        [
+          "a",
+          "f",
+          "g"
+        ],
+        [
+          "b",
+          "f",
+          "g"
+        ],
+        [
+          "c",
+          "f",
+          "g"
+        ],
+        [
+          "d",
+          "f",
+          "g"
+        ],
+        [
+          "a",
+          "e",
+          "h"
+        ],
+        [
+          "b",
+          "e",
+          "h"
+        ],
+        [
+          "c",
+          "e",
+          "h"
+        ],
+        [
+          "d",
+          "e",
+          "h"
+        ],
+        [
+          "a",
+          "f",
+          "h"
+        ],
+        [
+          "b",
+          "f",
+          "h"
+        ],
+        [
+          "c",
+          "f",
+          "h"
+        ],
+        [
+          "d",
+          "f",
+          "h"
+        ],
+        [
+          "a",
+          "e",
+          "i"
+        ],
+        [
+          "b",
+          "e",
+          "i"
+        ],
+        [
+          "c",
+          "e",
+          "i"
+        ],
+        [
+          "d",
+          "e",
+          "i"
+        ],
+        [
+          "a",
+          "f",
+          "i"
+        ],
+        [
+          "b",
+          "f",
+          "i"
+        ],
+        [
+          "c",
+          "f",
+          "i"
+        ],
+        [
+          "d",
+          "f",
+          "i"
+        ],
+        [
+          "a",
+          "g",
+          "i"
+        ],
+        [
+          "b",
+          "g",
+          "i"
+        ],
+        [
+          "c",
+          "g",
+          "i"
+        ],
+        [
+          "d",
+          "g",
+          "i"
+        ],
+        [
+          "e",
+          "g",
+          "i"
+        ],
+        [
+          "f",
+          "g",
+          "i"
+        ],
+        [
+          "a",
+          "h",
+          "i"
+        ],
+        [
+          "b",
+          "h",
+          "i"
+        ],
+        [
+          "c",
+          "h",
+          "i"
+        ],
+        [
+          "d",
+          "h",
+          "i"
+        ],
+        [
+          "e",
+          "h",
+          "i"
+        ],
+        [
+          "f",
+          "h",
+          "i"
+        ],
+        [
+          "a",
+          "e",
+          "j"
+        ],
+        [
+          "b",
+          "e",
+          "j"
+        ],
+        [
+          "c",
+          "e",
+          "j"
+        ],
+        [
+          "d",
+          "e",
+          "j"
+        ],
+        [
+          "a",
+          "f",
+          "j"
+        ],
+        [
+          "b",
+          "f",
+          "j"
+        ],
+        [
+          "c",
+          "f",
+          "j"
+        ],
+        [
+          "d",
+          "f",
+          "j"
+        ],
+        [
+          "a",
+          "g",
+          "j"
+        ],
+        [
+          "b",
+          "g",
+          "j"
+        ],
+        [
+          "c",
+          "g",
+          "j"
+        ],
+        [
+          "d",
+          "g",
+          "j"
+        ],
+        [
+          "e",
+          "g",
+          "j"
+        ],
+        [
+          "f",
+          "g",
+          "j"
+        ],
+        [
+          "a",
+          "h",
+          "j"
+        ],
+        [
+          "b",
+          "h",
+          "j"
+        ],
+        [
+          "c",
+          "h",
+          "j"
+        ],
+        [
+          "d",
+          "h",
+          "j"
+        ],
+        [
+          "e",
+          "h",
+          "j"
+        ],
+        [
+          "f",
+          "h",
+          "j"
+        ],
+        [
+          "a",
+          "i",
+          "j"
+        ],
+        [
+          "b",
+          "i",
+          "j"
+        ],
+        [
+          "c",
+          "i",
+          "j"
+        ],
+        [
+          "d",
+          "i",
+          "j"
+        ],
+        [
+          "e",
+          "i",
+          "j"
+        ],
+        [
+          "f",
+          "i",
+          "j"
+        ],
+        [
+          "g",
+          "i",
+          "j"
+        ],
+        [
+          "h",
+          "i",
+          "j"
+        ]
+      ],
+      "closeSets": [
+        [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e",
+          "f",
+          "g",
+          "h",
+          "i"
+        ],
+        [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e",
+          "f",
+          "g",
+          "h",
+          "j"
+        ],
+        [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e",
+          "f",
+          "i",
+          "j"
+        ],
+        [
+          "a",
+          "b",
+          "c",
+          "d",
+          "g",
+          "h",
+          "i",
+          "j"
+        ],
+        [
+          "e",
+          "f",
+          "g",
+          "h",
+          "i",
+          "j"
+        ]
+      ],
+      "guarantees": [
+        {
+          "policy": "compiled",
+          "domainOutagesWithCloseQuorum": 5
+        },
+        {
+          "policy": "symmetric-survivors",
+          "domainOutagesWithCloseQuorum": 5
+        },
+        {
+          "policy": "count-7-8",
+          "domainOutagesWithCloseQuorum": 4
+        },
+        {
+          "policy": "count-6-9",
+          "domainOutagesWithCloseQuorum": 2
+        },
+        {
+          "policy": "count-5-10",
+          "domainOutagesWithCloseQuorum": 0
+        }
+      ],
+      "observations": [
+        {
+          "regime": "all-up",
+          "policy": "compiled",
+          "receipt": {
+            "trials": 3000,
+            "complete": 3000,
+            "byDeadline": 2894,
+            "medianMsOnCompletion": 29.057,
+            "p95MsOnCompletion": 35.104
+          },
+          "close": {
+            "trials": 3000,
+            "complete": 3000,
+            "byDeadline": 3000,
+            "medianMsOnCompletion": 104.528,
+            "p95MsOnCompletion": 122.242
+          }
+        },
+        {
+          "regime": "all-up",
+          "policy": "symmetric-survivors",
+          "receipt": {
+            "trials": 3000,
+            "complete": 3000,
+            "byDeadline": 0,
+            "medianMsOnCompletion": 104.528,
+            "p95MsOnCompletion": 122.242
+          },
+          "close": {
+            "trials": 3000,
+            "complete": 3000,
+            "byDeadline": 3000,
+            "medianMsOnCompletion": 104.528,
+            "p95MsOnCompletion": 122.242
+          }
+        },
+        {
+          "regime": "all-up",
+          "policy": "count-7-8",
+          "receipt": {
+            "trials": 3000,
+            "complete": 3000,
+            "byDeadline": 0,
+            "medianMsOnCompletion": 80.917,
+            "p95MsOnCompletion": 103.835
+          },
+          "close": {
+            "trials": 3000,
+            "complete": 3000,
+            "byDeadline": 3000,
+            "medianMsOnCompletion": 100.279,
+            "p95MsOnCompletion": 125.112
+          }
+        },
+        {
+          "regime": "all-up",
+          "policy": "count-6-9",
+          "receipt": {
+            "trials": 3000,
+            "complete": 3000,
+            "byDeadline": 0,
+            "medianMsOnCompletion": 76.794,
+            "p95MsOnCompletion": 83.152
+          },
+          "close": {
+            "trials": 3000,
+            "complete": 3000,
+            "byDeadline": 3000,
+            "medianMsOnCompletion": 105.411,
+            "p95MsOnCompletion": 148.583
+          }
+        },
+        {
+          "regime": "all-up",
+          "policy": "count-5-10",
+          "receipt": {
+            "trials": 3000,
+            "complete": 3000,
+            "byDeadline": 0,
+            "medianMsOnCompletion": 73.095,
+            "p95MsOnCompletion": 79.175
+          },
+          "close": {
+            "trials": 3000,
+            "complete": 3000,
+            "byDeadline": 3000,
+            "medianMsOnCompletion": 119.898,
+            "p95MsOnCompletion": 165.936
+          }
+        },
+        {
+          "regime": "one-domain-offline",
+          "policy": "compiled",
+          "receipt": {
+            "trials": 3000,
+            "complete": 3000,
+            "byDeadline": 2420,
+            "medianMsOnCompletion": 31.371,
+            "p95MsOnCompletion": 80.615
+          },
+          "close": {
+            "trials": 3000,
+            "complete": 3000,
+            "byDeadline": 3000,
+            "medianMsOnCompletion": 118.593,
+            "p95MsOnCompletion": 165.761
+          }
+        },
+        {
+          "regime": "one-domain-offline",
+          "policy": "symmetric-survivors",
+          "receipt": {
+            "trials": 3000,
+            "complete": 3000,
+            "byDeadline": 0,
+            "medianMsOnCompletion": 118.593,
+            "p95MsOnCompletion": 165.761
+          },
+          "close": {
+            "trials": 3000,
+            "complete": 3000,
+            "byDeadline": 3000,
+            "medianMsOnCompletion": 118.593,
+            "p95MsOnCompletion": 165.761
+          }
+        },
+        {
+          "regime": "one-domain-offline",
+          "policy": "count-7-8",
+          "receipt": {
+            "trials": 3000,
+            "complete": 2400,
+            "byDeadline": 0,
+            "medianMsOnCompletion": 102.015,
+            "p95MsOnCompletion": 132.203
+          },
+          "close": {
+            "trials": 3000,
+            "complete": 2400,
+            "byDeadline": 2400,
+            "medianMsOnCompletion": 115.795,
+            "p95MsOnCompletion": 157.395
+          }
+        },
+        {
+          "regime": "one-domain-offline",
+          "policy": "count-6-9",
+          "receipt": {
+            "trials": 3000,
+            "complete": 3000,
+            "byDeadline": 0,
+            "medianMsOnCompletion": 98.008,
+            "p95MsOnCompletion": 126.31
+          },
+          "close": {
+            "trials": 3000,
+            "complete": 1200,
+            "byDeadline": 1200,
+            "medianMsOnCompletion": 119.478,
+            "p95MsOnCompletion": 167.442
+          }
+        },
+        {
+          "regime": "one-domain-offline",
+          "policy": "count-5-10",
+          "receipt": {
+            "trials": 3000,
+            "complete": 3000,
+            "byDeadline": 0,
+            "medianMsOnCompletion": 77.83,
+            "p95MsOnCompletion": 102.072
+          },
+          "close": {
+            "trials": 3000,
+            "complete": 0,
+            "byDeadline": 0,
+            "medianMsOnCompletion": null,
+            "p95MsOnCompletion": null
+          }
+        },
+        {
+          "regime": "two-domains-offline",
+          "policy": "compiled",
+          "receipt": {
+            "trials": 3000,
+            "complete": 3000,
+            "byDeadline": 917,
+            "medianMsOnCompletion": 99.612,
+            "p95MsOnCompletion": 110.348
+          },
+          "close": {
+            "trials": 3000,
+            "complete": 0,
+            "byDeadline": 0,
+            "medianMsOnCompletion": null,
+            "p95MsOnCompletion": null
+          }
+        },
+        {
+          "regime": "two-domains-offline",
+          "policy": "symmetric-survivors",
+          "receipt": {
+            "trials": 3000,
+            "complete": 0,
+            "byDeadline": 0,
+            "medianMsOnCompletion": null,
+            "p95MsOnCompletion": null
+          },
+          "close": {
+            "trials": 3000,
+            "complete": 0,
+            "byDeadline": 0,
+            "medianMsOnCompletion": null,
+            "p95MsOnCompletion": null
+          }
+        },
+        {
+          "regime": "two-domains-offline",
+          "policy": "count-7-8",
+          "receipt": {
+            "trials": 3000,
+            "complete": 1500,
+            "byDeadline": 0,
+            "medianMsOnCompletion": 117.999,
+            "p95MsOnCompletion": 166.59
+          },
+          "close": {
+            "trials": 3000,
+            "complete": 300,
+            "byDeadline": 300,
+            "medianMsOnCompletion": 119.385,
+            "p95MsOnCompletion": 166.787
+          }
+        },
+        {
+          "regime": "two-domains-offline",
+          "policy": "count-6-9",
+          "receipt": {
+            "trials": 3000,
+            "complete": 1800,
+            "byDeadline": 0,
+            "medianMsOnCompletion": 103.358,
+            "p95MsOnCompletion": 151.512
+          },
+          "close": {
+            "trials": 3000,
+            "complete": 0,
+            "byDeadline": 0,
+            "medianMsOnCompletion": null,
+            "p95MsOnCompletion": null
+          }
+        },
+        {
+          "regime": "two-domains-offline",
+          "policy": "count-5-10",
+          "receipt": {
+            "trials": 3000,
+            "complete": 2400,
+            "byDeadline": 0,
+            "medianMsOnCompletion": 97.588,
+            "p95MsOnCompletion": 127.861
+          },
+          "close": {
+            "trials": 3000,
+            "complete": 0,
+            "byDeadline": 0,
+            "medianMsOnCompletion": null,
+            "p95MsOnCompletion": null
+          }
+        }
+      ]
+    }
+  ],
+  "azureSensitivity": {
+    "source": "https://learn.microsoft.com/en-us/azure/networking/azure-network-latency",
+    "snapshotWindowEnd": "2026-07-30",
+    "sourceRegion": "West Europe",
+    "rttMs": {
+      "North Europe": 17,
+      "UK South": 11,
+      "France Central": 13,
+      "East US": 85,
+      "Central India": 140,
+      "Australia East": 265
+    },
+    "method": "All assignments of six regions to the 3/1/1/1 logical witness slots. Each decision delay is modeled as two published P50 RTTs per responding witness. All links are available.",
+    "placements": 720,
+    "compiledFaster": 540,
+    "compiledMedianMs": 34,
+    "symmetricMedianMs": 280
+  },
+  "collector": {
+    "delays": [
+      12,
+      65,
+      72,
+      13,
+      15,
+      76
+    ],
+    "repetitions": 20,
+    "results": {
+      "open": {
+        "trials": 20,
+        "complete": 20,
+        "byDeadline": 20,
+        "medianMsOnCompletion": 16.766,
+        "p95MsOnCompletion": 17.953,
+        "samples": [
+          {
+            "ms": 15.829,
+            "signatures": 3
+          },
+          {
+            "ms": 15.418,
+            "signatures": 3
+          },
+          {
+            "ms": 15.434,
+            "signatures": 3
+          },
+          {
+            "ms": 17.185,
+            "signatures": 3
+          },
+          {
+            "ms": 16.17,
+            "signatures": 3
+          },
+          {
+            "ms": 17.152,
+            "signatures": 3
+          },
+          {
+            "ms": 15.894,
+            "signatures": 3
+          },
+          {
+            "ms": 17.06,
+            "signatures": 3
+          },
+          {
+            "ms": 16.289,
+            "signatures": 3
+          },
+          {
+            "ms": 16.255,
+            "signatures": 3
+          },
+          {
+            "ms": 17.859,
+            "signatures": 3
+          },
+          {
+            "ms": 16.849,
+            "signatures": 3
+          },
+          {
+            "ms": 15.834,
+            "signatures": 3
+          },
+          {
+            "ms": 16.766,
+            "signatures": 3
+          },
+          {
+            "ms": 17.829,
+            "signatures": 3
+          },
+          {
+            "ms": 16.56,
+            "signatures": 3
+          },
+          {
+            "ms": 18.17,
+            "signatures": 3
+          },
+          {
+            "ms": 17.953,
+            "signatures": 3
+          },
+          {
+            "ms": 17.653,
+            "signatures": 3
+          },
+          {
+            "ms": 17.164,
+            "signatures": 3
+          }
+        ]
+      },
+      "closed": {
+        "trials": 20,
+        "complete": 20,
+        "byDeadline": 20,
+        "medianMsOnCompletion": 74.874,
+        "p95MsOnCompletion": 75.962,
+        "samples": [
+          {
+            "ms": 74.293,
+            "signatures": 5
+          },
+          {
+            "ms": 73.843,
+            "signatures": 5
+          },
+          {
+            "ms": 73.562,
+            "signatures": 5
+          },
+          {
+            "ms": 74.344,
+            "signatures": 5
+          },
+          {
+            "ms": 75.811,
+            "signatures": 5
+          },
+          {
+            "ms": 75.753,
+            "signatures": 5
+          },
+          {
+            "ms": 75.962,
+            "signatures": 5
+          },
+          {
+            "ms": 73.146,
+            "signatures": 5
+          },
+          {
+            "ms": 73.959,
+            "signatures": 5
+          },
+          {
+            "ms": 75.467,
+            "signatures": 5
+          },
+          {
+            "ms": 74.214,
+            "signatures": 5
+          },
+          {
+            "ms": 74.525,
+            "signatures": 5
+          },
+          {
+            "ms": 74.001,
+            "signatures": 5
+          },
+          {
+            "ms": 75.807,
+            "signatures": 5
+          },
+          {
+            "ms": 76.215,
+            "signatures": 5
+          },
+          {
+            "ms": 75.7,
+            "signatures": 5
+          },
+          {
+            "ms": 75.684,
+            "signatures": 5
+          },
+          {
+            "ms": 74.874,
+            "signatures": 5
+          },
+          {
+            "ms": 75.819,
+            "signatures": 5
+          },
+          {
+            "ms": 75.213,
+            "signatures": 5
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "manifest": "fc9628aa976bdc7100e7956e4390f2982d67c4aa39869310f5b9c3479eacf647",
+  "pinChecked": true,
+  "total": 2,
+  "tally": [
+    {
+      "id": "i-shah",
+      "name": "Ira Shah",
+      "votes": 1
+    },
+    {
+      "id": "r-mehta",
+      "name": "Rohan Mehta",
+      "votes": 0
+    },
+    {
+      "id": "m-nair",
+      "name": "Meera Nair",
+      "votes": 1
+    }
+  ],
+  "receipt": {
+    "index": 0,
+    "commitment": "394ece04acb645dbbe38babf13589bcf66417e3509c380455fe6bc098455accc",
+    "scope": "final-record"
+  }
+}

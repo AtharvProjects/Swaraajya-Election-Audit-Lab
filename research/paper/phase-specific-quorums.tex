@@ -1,0 +1,148 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{amsmath,amssymb,booktabs,url}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}
+\title{Phase-Specific Witness Quorums for Election Logs Under Correlated Failures}
+\author{\IEEEauthorblockN{Anonymous manuscript draft}}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Applying the same witness policy to ballot receipts and election closure can make each cast wait for a signer group strong enough to certify a final record. We study a receipt contract in which every certified close preserves every certified receipt, while open views may disagree. Given explicit corruption sets and required close outage scenarios, we derive the largest receipt policy achievable by any monotone close policy satisfying those requirements. An independent oracle agrees with the construction on 27,889 four-witness models. In a simulated six-witness topology, the derived policy permits close under all four single-domain outages. No safe count-based policy does. The simulated all-up median receipt latency falls from 111.2 to 29.3 ms relative to using the survivor-based quorum in both phases. The prototype implements the rules with pinned manifests, signed Merkle checkpoints, and offline verification.
+\end{abstract}
+\begin{IEEEkeywords}
+Election bulletin boards, transparency logs, Byzantine quorums, verifiable receipts, correlated failures
+\end{IEEEkeywords}
+
+\section{Introduction}
+A witnessed ballot receipt can attest that several witnesses checked append consistency before signing. A final certificate commits to the one record on which verifiers compute the result. We ask what receipt signer sets are possible when an election operator specifies the outages that close must survive and witnesses can fail together.
+
+The vVote board uses thresholds for receipts and publication, requiring that receipted items appear on the published board \cite{voteboard,vvote}. Byzantine quorum systems and Flexible BFT already provide techniques for robust and cross-phase intersection \cite{bqs,flex}. We specialize these techniques to terminal election checkpoints. The contribution is an exact policy derivation, a separation from count-only policies under correlated failures, and a reproducible implementation and comparison. The fast receipt policy trades away agreement between open views.
+
+\section{Model}
+Let $W$ be the witness set. The family $\mathcal{B}$ contains maximal sets that may be Byzantine together. The static corrupt set is contained in one listed $B$. The family $\mathcal{U}$ contains required close-unavailability scenarios. In scenario $U$, witnesses in $W\setminus U$ are responsive and willing to sign a compatible checkpoint. To model outages and withholding that can happen together, $\mathcal{U}$ must include the corresponding unions.
+
+The board signs the manifest fingerprint, tree size, Merkle root, and phase. The manifest binds witness keys, candidate identifiers, and policy inputs. An honest witness checks the board signature and a consistency proof relative to its last durable checkpoint. After signing a close, it may repeat that signature and refuses other checkpoints. We assume unforgeable signatures, collision-resistant hashing \cite{rfc}, static corruption, an independently pinned manifest, and durable honest witness state without rollback. The board may propose arbitrary histories, withhold records, and select request recipients.
+
+Let $\mathcal{R}$ and $\mathcal{F}$ be the upward-closed families of accepted valid witness signature sets for open and closed checkpoints. We require:
+\begin{enumerate}
+\item \emph{Final consistency.} Valid final certificates identify the same checkpoint.
+\item \emph{Receipt preservation.} Any certified receipt checkpoint is a prefix of any certified final checkpoint. The receipt proves inclusion in its open checkpoint.
+\item \emph{Close quorum availability.} For each $U\in\mathcal{U}$, some accepted final signer set lies in $W\setminus U$.
+\end{enumerate}
+The last property gives an honest board a usable quorum for a compatible checkpoint. A malicious board can still withhold data or create divergent witness histories that prevent close.
+
+\section{Policy Derivation}
+Define robust intersection by
+\begin{equation}
+P\bowtie Q \iff (P\cap Q)\setminus B\ne\varnothing
+\quad \forall B\in\mathcal{B}.
+\end{equation}
+Final consistency requires robust intersection of every pair of final signer sets, including self-pairs. Receipt preservation requires robust intersection between each receipt set and each final set. An honest common signer cannot sign distinct final checkpoints. If it signs an open and a close, it signed the open first, and its durable history establishes the prefix relation. Conversely, if an intersection is entirely corruptible, the honest members are disjoint. From genesis the board can show them incompatible views while their common corrupt signers sign both.
+
+Let $\mathcal{S}$ contain the inclusion-minimal sets among $\{W\setminus U:U\in\mathcal{U}\}$. The compiler uses the upward closure of $\mathcal{S}$ as the close rule and accepts $R$ for a receipt exactly when
+\begin{equation}
+R\cap(S\setminus B)\ne\varnothing
+\quad\forall S\in\mathcal{S}, B\in\mathcal{B}.
+\label{eq:receipt}
+\end{equation}
+
+\begin{theorem}
+A final policy with the required close availability exists if and only if $S\bowtie T$ for all $S,T\in\mathcal{S}$. When feasible, Eq.~\eqref{eq:receipt} admits every receipt signer set achievable by any monotone final policy satisfying the required close availability.
+\end{theorem}
+\begin{IEEEproof}
+An admissible policy must contain a final quorum $F_S\subseteq S$ for each survivor set. If $S\cap T$ is covered by a permissible corrupt set, then $F_S\cap F_T$ is covered too, violating final consistency. Conversely, the upward closure of pairwise robust survivor sets remains robust and covers every required outage. For any admissible receipt set $R$, $R\bowtie F_S$ implies $R\bowtie S$, exactly Eq.~\eqref{eq:receipt}. Conversely, that equation guarantees robust intersection with every set in the compiled final policy.
+\end{IEEEproof}
+
+\begin{corollary}
+Given the same vector of signature response times and parallel requests, the compiled receipt rule certifies no later than any other admissible rule on that vector.
+\end{corollary}
+At any time the response vector determines a candidate set. Whenever an admissible policy accepts it, the compiler also accepts it. The claim concerns receipt decision time for fixed arrivals. Extra close coverage, throughput, and queue-dependent arrivals are separate objectives.
+
+The compiler drops redundant superset constraints. The feasibility test uses $O(|\mathcal{S}|^2|\mathcal{B}|)$ bit-mask intersections. A receipt test uses at most $|\mathcal{S}||\mathcal{B}|$ intersections, and a close test uses at most $|\mathcal{S}|$ containments. Neither verifier nor collector enumerates minimal receipt groups. Enumeration for display may take exponential time.
+
+\section{Separating Example}
+Consider domains $A=\{a,b,c\}$, $D=\{d\}$, $E=\{e\}$, and $F=\{f\}$. Each of the corruption and unavailable families allows any one domain. Two survivor groups share at least two domains, so one compromised domain cannot cover their intersection. The compiler admits ten minimal three-witness receipt groups, including $\{a,d,e\}$. A symmetric survivor policy at cast requires $\{d,e,f\}$ or the three witnesses in $A$ plus two singletons.
+
+A safe count-based close quorum needs five witnesses. Two four-witness sets can intersect entirely within $A$. When $A$ is unavailable, only three witnesses remain. Thus no safe count policy satisfies all four required outages, independently of latency.
+
+The policy accepts both $\{a,d,e\}$ and $\{b,d,f\}$. If $d$ is corrupt, these groups can certify incompatible open histories. Once both certificates exist, neither history can reach close because it would omit the other. The artifact exercises this boundary with actual signatures.
+
+\section{Implementation}
+Swaraajya uses SHA-256 Merkle inclusion and consistency proofs \cite{rfc}, Ed25519 signatures, one board process, and separate durable witness processes. A witness persists its head before signing. The board persists a pending operation before collection and its certificate before returning the receipt. A matching retry retrieves the original receipt. Close publishes synthetic ballot openings. An offline verifier authenticates both certificate types, rebuilds the Merkle root, recomputes the final tally, and checks that a receipt is covered by the final prefix.
+
+The collector sends requests concurrently and completes on the first eligible signer set. Per witness it retains one in-flight and one queued request. A newer checkpoint displaces older queued work. At dispatch it queries the current witness head and supplies the corresponding proof. This bounds the backlog for slow witnesses while permitting catch-up at close. Both collector and offline verifier enforce the policy derived from the pinned manifest.
+
+\section{Evaluation}
+\subsection{Exhaustive oracle}
+For four witnesses the oracle enumerates 167 nonempty monotone set families. Complemented minimal elements enumerate the maximal corruption and unavailable sets. This gives 27,889 inputs. For each input, the oracle searches all candidate final policies by direct set comparison and tests receipt signer sets against that feasible space. The compiler agrees on 2,586 feasible and 25,303 infeasible cases, and all 41,376 receipt-set decisions in the feasible cases.
+
+\subsection{Response model}
+We simulate domain sizes $[2,2,2,2]$, $[3,1,1,1]$, and $[4,2,2,1,1]$. The baselines use the survivor rule symmetrically and every Pareto-minimal safe count pair $(q_r,q_f)$. With $n$ witnesses and largest domain $b$, these pairs satisfy $q_r+q_f>n+b$ and $2q_f>n+b$. If either inequality fails, a minimum-size intersection can fit inside that domain.
+
+Each topology and outage regime uses 3,000 seeded response vectors shared by all policies. Delays combine per-witness base latency, independent jitter up to 6 ms, domain jitter up to 10 ms, and a shared 50 ms delay with probability 0.08. Unavailable signatures take infinite time. Outage placements cycle across domains. Quantiles are conditional on completion and describe synthetic scenarios.
+
+\begin{table}[t]
+\caption{Simulated receipt latency with all witnesses up (ms). Each row uses 3,000 paired trials.}
+\label{tab:latency}
+\centering
+\begin{tabular}{lrrrr}\toprule
+& \multicolumn{2}{c}{Compiled} & \multicolumn{2}{c}{Symmetric}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Domain sizes & Median & p95 & Median & p95\\\midrule
+2/2/2/2 & 36.7 & 43.1 & 43.9 & 50.5\\
+3/1/1/1 & 29.3 & 78.2 & 111.2 & 116.5\\
+4/2/2/1/1 & 29.1 & 35.1 & 104.5 & 122.2\\\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\caption{Single-domain outage placements with a close quorum. Best count is the maximum across safe count pairs.}
+\label{tab:outage}
+\centering
+\begin{tabular}{lrrr}\toprule
+Domain sizes & Compiled & Symmetric & Best count\\\midrule
+2/2/2/2 & 4/4 & 4/4 & 4/4\\
+3/1/1/1 & 4/4 & 4/4 & 3/4\\
+4/2/2/1/1 & 5/5 & 5/5 & 4/5\\\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Results}
+In the six-witness case, the simulated all-up median receipt time falls by 73.7\% versus the symmetric policy (Table~\ref{tab:latency}). The 60 ms receipt deadline is met in 2,314 of 3,000 trials versus zero. With one domain offline the median improvement falls to 3.3 ms for that topology. The two survivor-based policies have identical close times by construction.
+
+Each heterogeneous topology has a required outage that defeats every safe count rule (Table~\ref{tab:outage}). With two domains offline in the ten-witness topology, all 3,000 trials issue a compiled receipt and none certify close. This illustrates the difference between a receipt's protection in a future certified close and evidence that close can proceed.
+
+The production collector ran in 20 paired trials after warm-up using six in-memory witnesses with timer delays of 12, 65, 72, 13, 15, and 76 ms. On an Apple M4 with Node.js 22.21.0, the medians are 16.8 ms for a receipt and 74.9 ms under the close rule on an equivalent checkpoint. This includes signature and consistency checks and excludes disk and network I/O. A separate integration test runs the HTTP witness processes and offline CLI.
+
+\subsection{Published-latency sensitivity check}
+We also take six directional P50 inter-region round-trip times from Microsoft's July 30, 2026 Azure network table \cite{azure}, with West Europe as source. We evaluate all 720 assignments of these six links to the same six logical witness slots. A response delay is modeled as two round trips, one to fetch a witness head and one to cosign. The compiled policy is strictly faster on 540 assignments and ties on the other 180. Across placements its median modeled receipt latency is 34 ms, compared with 280 ms for the symmetric rule. These are estimates from static network medians. They exclude processing and link variation and do not establish administrative independence for Azure regions.
+
+\section{Related Work and Limitations}
+Culnane and Schneider study threshold-signed receipts, omission counterexamples, and recovery \cite{voteboard}. Kiayias et al. formalize distributed election bulletin-board security \cite{kiayias}. Rausch et al. study verifiable voting with a fully malicious bulletin board \cite{rausch}. Our prototype isolates the witness policy layer and trusts the witness sets named in the manifest.
+
+Byzantine dissemination quorums formalize fail-prone sets \cite{bqs}. Flexible Paxos and Flexible BFT analyze cross-phase intersection in consensus \cite{paxos,flex}. Quoracle analyzes read-write quorum latency and load \cite{quoracle}. This work specializes those ideas to deriving receipt rules from required election-close outage coverage. C2SP specifies consistency-checking log witnesses and grouped quorum rules \cite{c2sp,policy}. Swaraajya derives and pins separate receipt and close rules from operator assumptions.
+
+The board can refuse votes before issuing receipts and can withhold the final record. Synthetic ballot openings reveal choices after close. Witness processes share a machine. A deployment claim would require a multi-site study with measured latency and failure traces and a deployed bulletin-board baseline. Priority for the derivation requires a broader review of quorum optimizers.
+
+\section{Reproduction}
+Run \texttt{npm test} for protocol and integration tests, \texttt{npm run --silent benchmark:phase} to regenerate the evaluation, and \texttt{npm run dev:phase} to operate the demo. The artifact includes the workload seeds and raw JSON.
+
+\section*{Acknowledgment}
+OpenAI Codex generated the initial manuscript text throughout and assisted with implementation, test code, and experiment execution. The numerical findings are outputs of the included executable artifact.
+
+\begin{thebibliography}{00}
+\bibitem{voteboard} C. Culnane and S. Schneider, \emph{A Peered Bulletin Board for Robust Use in Verifiable Voting Systems}, IEEE CSF, 2014, pp. 169--183. \url{https://arxiv.org/abs/1401.4151}
+\bibitem{vvote} C. Burton, C. Culnane, and S. Schneider, \emph{Secure and Verifiable Electronic Voting in Practice}, 2015. \url{https://arxiv.org/abs/1504.07098}
+\bibitem{bqs} D. Malkhi and M. Reiter, \emph{Byzantine Quorum Systems}, Distributed Computing, vol. 11, pp. 203--213, 1998.
+\bibitem{flex} D. Malkhi, K. Nayak, and L. Ren, \emph{Flexible Byzantine Fault Tolerance}, ACM CCS, 2019. \url{https://arxiv.org/abs/1904.10067}
+\bibitem{rfc} B. Laurie, E. Messeri, and R. Stradling, \emph{Certificate Transparency Version 2.0}, RFC 9162, sec. 2.1, 2021.
+\bibitem{kiayias} A. Kiayias et al., \emph{On the Security Properties of e-Voting Bulletin Boards}, SCN, 2018. \url{https://eprint.iacr.org/2018/567}
+\bibitem{rausch} D. Rausch, N. Huber, and R. K\"usters, \emph{Verifiable E-Voting with a Trustless Bulletin Board}, IEEE CSF, 2025, pp. 506--521.
+\bibitem{paxos} H. Howard, D. Malkhi, and A. Spiegelman, \emph{Flexible Paxos: Quorum Intersection Revisited}, OPODIS, 2016.
+\bibitem{quoracle} M. Whittaker et al., \emph{Read-Write Quorum Systems Made Practical}, PaPoC, 2021. \url{https://arxiv.org/abs/2104.04102}
+\bibitem{c2sp} C2SP, \emph{Transparency Log Witness Protocol}, v1.0.0-rc.1. \url{https://c2sp.org/tlog-witness@v1.0.0-rc.1}
+\bibitem{policy} C2SP, \emph{Transparency Log Trust Policy}. \url{https://c2sp.org/tlog-policy}
+\bibitem{azure} Microsoft, \emph{Azure Network Round-Trip Latency Statistics}, 30-day window ending Jul. 30, 2026. \url{https://learn.microsoft.com/azure/networking/azure-network-latency}
+\end{thebibliography}
+\end{document}

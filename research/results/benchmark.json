@@ -1,0 +1,425 @@
+{
+  "environment": {
+    "node": "v22.21.0",
+    "platform": "darwin",
+    "release": "25.5.0",
+    "arch": "arm64",
+    "cpu": "Apple M4"
+  },
+  "methodology": {
+    "latency": "Sequential in-process microbenchmark with four in-memory witnesses and one discarded warm-up per cell.",
+    "policies": [
+      "board-only",
+      "close-only",
+      "cast-and-close"
+    ],
+    "ballotCounts": [
+      100,
+      1000,
+      5000
+    ],
+    "repetitions": 5
+  },
+  "performance": [
+    {
+      "policy": "board-only",
+      "ballots": 100,
+      "repetitions": 5,
+      "castMedianMs": 0.161,
+      "castP95Ms": 0.174,
+      "closeMedianMs": 0.156,
+      "verifyMedianMs": 0.539,
+      "finalCastReceiptBytes": 727,
+      "finalRecordBytes": 9872,
+      "maxProofHashes": 6
+    },
+    {
+      "policy": "close-only",
+      "ballots": 100,
+      "repetitions": 5,
+      "castMedianMs": 0.157,
+      "castP95Ms": 0.164,
+      "closeMedianMs": 1.32,
+      "verifyMedianMs": 0.752,
+      "finalCastReceiptBytes": 727,
+      "finalRecordBytes": 10319,
+      "maxProofHashes": 6
+    },
+    {
+      "policy": "cast-and-close",
+      "ballots": 100,
+      "repetitions": 5,
+      "castMedianMs": 1.378,
+      "castP95Ms": 1.43,
+      "closeMedianMs": 1.346,
+      "verifyMedianMs": 0.791,
+      "finalCastReceiptBytes": 1174,
+      "finalRecordBytes": 10319,
+      "maxProofHashes": 6
+    },
+    {
+      "policy": "board-only",
+      "ballots": 1000,
+      "repetitions": 5,
+      "castMedianMs": 0.16,
+      "castP95Ms": 0.169,
+      "closeMedianMs": 0.157,
+      "verifyMedianMs": 4.207,
+      "finalCastReceiptBytes": 997,
+      "finalRecordBytes": 95373,
+      "maxProofHashes": 9
+    },
+    {
+      "policy": "close-only",
+      "ballots": 1000,
+      "repetitions": 5,
+      "castMedianMs": 0.16,
+      "castP95Ms": 0.167,
+      "closeMedianMs": 1.386,
+      "verifyMedianMs": 4.403,
+      "finalCastReceiptBytes": 997,
+      "finalRecordBytes": 95820,
+      "maxProofHashes": 9
+    },
+    {
+      "policy": "cast-and-close",
+      "ballots": 1000,
+      "repetitions": 5,
+      "castMedianMs": 1.39,
+      "castP95Ms": 1.497,
+      "closeMedianMs": 1.333,
+      "verifyMedianMs": 4.491,
+      "finalCastReceiptBytes": 1444,
+      "finalRecordBytes": 95820,
+      "maxProofHashes": 9
+    },
+    {
+      "policy": "board-only",
+      "ballots": 5000,
+      "repetitions": 5,
+      "castMedianMs": 0.162,
+      "castP95Ms": 0.17,
+      "closeMedianMs": 0.159,
+      "verifyMedianMs": 24.574,
+      "finalCastReceiptBytes": 931,
+      "finalRecordBytes": 475373,
+      "maxProofHashes": 12
+    },
+    {
+      "policy": "close-only",
+      "ballots": 5000,
+      "repetitions": 5,
+      "castMedianMs": 0.162,
+      "castP95Ms": 0.171,
+      "closeMedianMs": 1.407,
+      "verifyMedianMs": 25.448,
+      "finalCastReceiptBytes": 931,
+      "finalRecordBytes": 475820,
+      "maxProofHashes": 12
+    },
+    {
+      "policy": "cast-and-close",
+      "ballots": 5000,
+      "repetitions": 5,
+      "castMedianMs": 1.406,
+      "castP95Ms": 1.456,
+      "closeMedianMs": 1.34,
+      "verifyMedianMs": 24.826,
+      "finalCastReceiptBytes": 1378,
+      "finalRecordBytes": 475820,
+      "maxProofHashes": 12
+    }
+  ],
+  "incompatibleViews": [
+    {
+      "quorum": 0,
+      "faults": 0,
+      "target": "fork",
+      "patterns": 1,
+      "bothVerify": 1
+    },
+    {
+      "quorum": 0,
+      "faults": 0,
+      "target": "omit-tail",
+      "patterns": 1,
+      "bothVerify": 1
+    },
+    {
+      "quorum": 0,
+      "faults": 1,
+      "target": "fork",
+      "patterns": 4,
+      "bothVerify": 4
+    },
+    {
+      "quorum": 0,
+      "faults": 1,
+      "target": "omit-tail",
+      "patterns": 4,
+      "bothVerify": 4
+    },
+    {
+      "quorum": 0,
+      "faults": 2,
+      "target": "fork",
+      "patterns": 6,
+      "bothVerify": 6
+    },
+    {
+      "quorum": 0,
+      "faults": 2,
+      "target": "omit-tail",
+      "patterns": 6,
+      "bothVerify": 6
+    },
+    {
+      "quorum": 2,
+      "faults": 0,
+      "target": "fork",
+      "patterns": 36,
+      "bothVerify": 6
+    },
+    {
+      "quorum": 2,
+      "faults": 0,
+      "target": "omit-tail",
+      "patterns": 36,
+      "bothVerify": 6
+    },
+    {
+      "quorum": 2,
+      "faults": 1,
+      "target": "fork",
+      "patterns": 144,
+      "bothVerify": 48
+    },
+    {
+      "quorum": 2,
+      "faults": 1,
+      "target": "omit-tail",
+      "patterns": 144,
+      "bothVerify": 48
+    },
+    {
+      "quorum": 2,
+      "faults": 2,
+      "target": "fork",
+      "patterns": 216,
+      "bothVerify": 114
+    },
+    {
+      "quorum": 2,
+      "faults": 2,
+      "target": "omit-tail",
+      "patterns": 216,
+      "bothVerify": 114
+    },
+    {
+      "quorum": 3,
+      "faults": 0,
+      "target": "fork",
+      "patterns": 16,
+      "bothVerify": 0
+    },
+    {
+      "quorum": 3,
+      "faults": 0,
+      "target": "omit-tail",
+      "patterns": 16,
+      "bothVerify": 0
+    },
+    {
+      "quorum": 3,
+      "faults": 1,
+      "target": "fork",
+      "patterns": 64,
+      "bothVerify": 0
+    },
+    {
+      "quorum": 3,
+      "faults": 1,
+      "target": "omit-tail",
+      "patterns": 64,
+      "bothVerify": 0
+    },
+    {
+      "quorum": 3,
+      "faults": 2,
+      "target": "fork",
+      "patterns": 96,
+      "bothVerify": 12
+    },
+    {
+      "quorum": 3,
+      "faults": 2,
+      "target": "omit-tail",
+      "patterns": 96,
+      "bothVerify": 12
+    },
+    {
+      "quorum": 4,
+      "faults": 0,
+      "target": "fork",
+      "patterns": 1,
+      "bothVerify": 0
+    },
+    {
+      "quorum": 4,
+      "faults": 0,
+      "target": "omit-tail",
+      "patterns": 1,
+      "bothVerify": 0
+    },
+    {
+      "quorum": 4,
+      "faults": 1,
+      "target": "fork",
+      "patterns": 4,
+      "bothVerify": 0
+    },
+    {
+      "quorum": 4,
+      "faults": 1,
+      "target": "omit-tail",
+      "patterns": 4,
+      "bothVerify": 0
+    },
+    {
+      "quorum": 4,
+      "faults": 2,
+      "target": "fork",
+      "patterns": 6,
+      "bothVerify": 0
+    },
+    {
+      "quorum": 4,
+      "faults": 2,
+      "target": "omit-tail",
+      "patterns": 6,
+      "bothVerify": 0
+    }
+  ],
+  "availability": [
+    {
+      "quorum": 0,
+      "offline": 0,
+      "patterns": 1,
+      "certified": 1
+    },
+    {
+      "quorum": 0,
+      "offline": 1,
+      "patterns": 4,
+      "certified": 4
+    },
+    {
+      "quorum": 0,
+      "offline": 2,
+      "patterns": 6,
+      "certified": 6
+    },
+    {
+      "quorum": 0,
+      "offline": 3,
+      "patterns": 4,
+      "certified": 4
+    },
+    {
+      "quorum": 0,
+      "offline": 4,
+      "patterns": 1,
+      "certified": 1
+    },
+    {
+      "quorum": 2,
+      "offline": 0,
+      "patterns": 1,
+      "certified": 1
+    },
+    {
+      "quorum": 2,
+      "offline": 1,
+      "patterns": 4,
+      "certified": 4
+    },
+    {
+      "quorum": 2,
+      "offline": 2,
+      "patterns": 6,
+      "certified": 6
+    },
+    {
+      "quorum": 2,
+      "offline": 3,
+      "patterns": 4,
+      "certified": 0
+    },
+    {
+      "quorum": 2,
+      "offline": 4,
+      "patterns": 1,
+      "certified": 0
+    },
+    {
+      "quorum": 3,
+      "offline": 0,
+      "patterns": 1,
+      "certified": 1
+    },
+    {
+      "quorum": 3,
+      "offline": 1,
+      "patterns": 4,
+      "certified": 4
+    },
+    {
+      "quorum": 3,
+      "offline": 2,
+      "patterns": 6,
+      "certified": 0
+    },
+    {
+      "quorum": 3,
+      "offline": 3,
+      "patterns": 4,
+      "certified": 0
+    },
+    {
+      "quorum": 3,
+      "offline": 4,
+      "patterns": 1,
+      "certified": 0
+    },
+    {
+      "quorum": 4,
+      "offline": 0,
+      "patterns": 1,
+      "certified": 1
+    },
+    {
+      "quorum": 4,
+      "offline": 1,
+      "patterns": 4,
+      "certified": 0
+    },
+    {
+      "quorum": 4,
+      "offline": 2,
+      "patterns": 6,
+      "certified": 0
+    },
+    {
+      "quorum": 4,
+      "offline": 3,
+      "patterns": 4,
+      "certified": 0
+    },
+    {
+      "quorum": 4,
+      "offline": 4,
+      "patterns": 1,
+      "certified": 0
+    }
+  ]
+}
